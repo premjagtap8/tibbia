@@ -1,4 +1,3 @@
-
 // export default IPDAdmissionForm;
 
 import React, { useState, useEffect, useRef } from "react";
@@ -8,6 +7,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAdmissionAdvice } from "../../context/AdmissionAdviceContext";
 import socket from "../../context/socket";
+import "./IPDAddmissionform.css";
 
 const IPDAdmissionForm = () => {
   const navigate = useNavigate();
@@ -148,87 +148,101 @@ const IPDAdmissionForm = () => {
   const selectedWard = wards.find((w) => w._id === wardId);
 
   return (
-    <div style={{ maxWidth: 600, margin: "2rem auto" }}>
+    <div className="ipd-page">
       <ToastContainer />
 
       {!submitted ? (
-        <form
-          onSubmit={handleSubmit}
-          style={{ padding: "2rem", border: "1px solid #ccc", borderRadius: 8 }}
-        >
-          <h2>IPD Admission</h2>
+        <form onSubmit={handleSubmit} className="ipd-card">
+          <div className="ipd-header">
+            <h2 className="ipd-title">IPD Admission</h2>
+            <p className="ipd-subtitle">Assign a ward, bed and room category</p>
+          </div>
 
-          <label>Patient</label>
-          <input readOnly value={patientName} />
+          <div className="ipd-grid">
+            <div className="ipd-field">
+              <label htmlFor="ipd-patient">Patient</label>
+              <input id="ipd-patient" readOnly value={patientName} />
+            </div>
 
-          <label>Doctor</label>
-          <input readOnly value={doctorName} />
+            <div className="ipd-field">
+              <label htmlFor="ipd-doctor">Doctor</label>
+              <input id="ipd-doctor" readOnly value={doctorName} />
+            </div>
 
-          <label>Ward</label>
-          <select
-            value={wardId}
-            onChange={(e) => {
-              setWardId(e.target.value);
-              setBedNumber("");
-            }}
-          >
-            <option value="">Select Ward</option>
-            {wards.map((w) => (
-              <option key={w._id} value={w._id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
-
-          <label>Bed Number</label>
-          <select
-            value={bedNumber}
-            onChange={(e) => setBedNumber(e.target.value)}
-            disabled={!wardId}
-          >
-            <option value="">Select a bed</option>
-
-            {selectedWard?.beds?.map((b) => (
-              <option
-                key={b.bedNumber}
-                value={b.bedNumber}
-                disabled={b.status !== "available"}
+            <div className="ipd-field">
+              <label htmlFor="ipd-ward">Ward</label>
+              <select id="ipd-ward"
+                value={wardId}
+                onChange={(e) => {
+                  setWardId(e.target.value);
+                  setBedNumber("");
+                }}
               >
-                Bed {b.bedNumber} — {b.status}
-              </option>
-            ))}
+                <option value="">Select Ward</option>
+                {wards.map((w) => (
+                  <option key={w._id} value={w._id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            {!selectedWard?.beds?.length && (
-              <option disabled>No beds found</option>
-            )}
-          </select>
+            <div className="ipd-field">
+              <label htmlFor="ipd-bed">Bed Number</label>
+              <select id="ipd-bed"
+                value={bedNumber}
+                onChange={(e) => setBedNumber(e.target.value)}
+                disabled={!wardId}
+              >
+                <option value="">Select a bed</option>
 
-          <label>Room Category</label>
-          <select
-            value={roomCategoryId}
-            onChange={(e) => setRoomCategoryId(e.target.value)}
-          >
-            <option value="">Select category</option>
-            {roomCategories.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+                {selectedWard?.beds?.map((b) => (
+                  <option
+                    key={b.bedNumber}
+                    value={b.bedNumber}
+                    disabled={b.status !== "available"}
+                  >
+                    Bed {b.bedNumber} — {b.status}
+                  </option>
+                ))}
 
-          <label>Expected Discharge Date</label>
-          <input
-            type="date"
-            value={expectedDischargeDate}
-            onChange={(e) => setExpectedDischargeDate(e.target.value)}
-          />
+                {!selectedWard?.beds?.length && (
+                  <option disabled>No beds found</option>
+                )}
+              </select>
+            </div>
 
-          <button type="submit" style={{ marginTop: "1rem" }}>
+            <div className="ipd-field">
+              <label htmlFor="ipd-room">Room Category</label>
+              <select id="ipd-room"
+                value={roomCategoryId}
+                onChange={(e) => setRoomCategoryId(e.target.value)}
+              >
+                <option value="">Select category</option>
+                {roomCategories.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="ipd-field">
+              <label htmlFor="ipd-discharge">Expected Discharge Date</label>
+              <input id="ipd-discharge"
+                type="date"
+                value={expectedDischargeDate}
+                onChange={(e) => setExpectedDischargeDate(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <button type="submit" className="ipd-submit">
             Admit
           </button>
         </form>
       ) : (
-        <h3>Admission Completed Successfully 🎉</h3>
+        <h3 className="ipd-success">Admission Completed Successfully 🎉</h3>
       )}
     </div>
   );

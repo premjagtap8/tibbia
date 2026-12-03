@@ -1,0 +1,267 @@
+/* All classes use the "al-" prefix so they never clash with the layout CSS.
+   Colours match the sidebar green theme (rd- theme). */
+
+.al-page {
+  --al-primary: #087f5b;
+  --al-primary-dark: #064e3b;
+  --al-primary-mid: #0f7a57;
+  --al-primary-light: #e5f4ee;
+  --al-bg: #f4f8f6;
+  --al-text-dark: #243b36;
+  --al-text-muted: #84928d;
+  --al-border: #e7eeea;
+
+  width: 100%;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.al-page *,
+.al-page *::before,
+.al-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Card ---------- */
+.al-card {
+  max-width: 650px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--al-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.al-card-head {
+  padding: 20px 28px;
+  background: var(--al-primary-dark);
+}
+
+.al-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.al-subtitle {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: #a7d8c4;
+}
+
+.al-body {
+  padding: 28px;
+}
+
+/* ---------- Mode switch ---------- */
+.al-mode-switch {
+  display: flex;
+  gap: 6px;
+  max-width: 340px;
+  margin: 0 auto 24px;
+  padding: 5px;
+  background: var(--al-bg);
+  border: 1px solid var(--al-border);
+  border-radius: 12px;
+}
+
+.al-mode-btn {
+  flex: 1;
+  min-height: 42px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--al-text-dark);
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.al-mode-btn:hover {
+  background: var(--al-primary-light);
+}
+
+.al-mode-btn.al-mode-active {
+  color: #ffffff;
+  font-weight: 700;
+  background: var(--al-primary-mid);
+}
+
+.al-mode-btn:focus-visible,
+.al-btn:focus-visible {
+  outline: 3px solid #7ee0b9;
+  outline-offset: 2px;
+}
+
+/* ---------- Form ---------- */
+.al-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.al-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.al-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--al-text-muted);
+}
+
+.al-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--al-text-dark);
+  background: #ffffff;
+  border: 1px solid var(--al-border);
+  border-radius: 9px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.al-control::placeholder {
+  color: #a9b6b1;
+}
+
+.al-control:hover {
+  border-color: #cfe0d8;
+}
+
+.al-control:focus {
+  border-color: var(--al-primary);
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.15);
+}
+
+.al-textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* ---------- Bulk upload ---------- */
+.al-bulk {
+  padding: 20px;
+  background: var(--al-bg);
+  border: 1px dashed #b9d4c7;
+  border-radius: 12px;
+}
+
+.al-bulk .al-label {
+  margin-bottom: 6px;
+}
+
+.al-file {
+  padding: 8px;
+  cursor: pointer;
+  background: #ffffff;
+}
+
+.al-file::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--al-primary);
+  background: var(--al-primary-light);
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.al-file::file-selector-button:hover {
+  color: #ffffff;
+  background: var(--al-primary-mid);
+}
+
+.al-hint {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--al-text-muted);
+}
+
+.al-hint strong {
+  color: var(--al-primary-dark);
+}
+
+/* ---------- Buttons ---------- */
+.al-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.al-btn-primary {
+  color: #ffffff;
+  background: var(--al-primary-mid);
+}
+
+.al-btn-primary:hover {
+  background: var(--al-primary-dark);
+}
+
+.al-btn-spaced {
+  margin-top: 16px;
+}
+
+/* ---------- Result message ---------- */
+.al-message {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.al-message-success {
+  color: #15803d;
+  background: #e8f6ee;
+  border: 1px solid #bfe3cd;
+}
+
+.al-message-error {
+  color: #b91c1c;
+  background: #fdeeee;
+  border: 1px solid #f5c6c6;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 767.98px) {
+  .al-card-head {
+    padding: 16px 18px;
+  }
+
+  .al-title {
+    font-size: 17px;
+  }
+
+  .al-body {
+    padding: 20px 18px;
+  }
+
+  .al-mode-switch {
+    max-width: none;
+  }
+}

@@ -7,6 +7,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import './ViewAntesiaRecord.css';
 
 const ViewAnesthesiaRecord = () => {
   const [records, setRecords] = useState([]);
@@ -69,48 +70,59 @@ const ViewAnesthesiaRecord = () => {
   };
 
   if (loading) {
-    return <div style={styles.centerText}>Loading...</div>;
+    return <div className="vr-page"><div className="vr-center-text">Loading...</div></div>;
   }
 
   return (
-    <div style={styles.container}>
-      <h2 style={styles.heading}>Anesthesia Records</h2>
+    <div className="vr-page">
+      <div className="vr-header">
+        <div>
+          <h2 className="vr-title">Anesthesia Records</h2>
+          <p className="vr-subtitle">Search records and open a row to see the full details</p>
+        </div>
+        <span className="vr-count">{filteredRecords.length} records</span>
+      </div>
 
       {/* 🔍 Search */}
       <input
         type="text"
+        className="vr-search"
         placeholder="Search by patient name..."
         value={searchTerm}
         onChange={e => setSearchTerm(e.target.value)}
-        style={styles.searchInput}
       />
 
       {filteredRecords.length === 0 ? (
-        <div style={styles.centerText}>No records found.</div>
+        <div className="vr-center-text vr-empty-card">No records found.</div>
       ) : (
-        <TableContainer component={Paper}>
-          <Table>
+        <TableContainer component={Paper} className="vr-card" elevation={0}>
+          <Table className="vr-table">
             <TableHead>
               <TableRow>
-                <TableCell><strong>👤 Patient Name</strong></TableCell>
-                <TableCell><strong>Procedure Type</strong></TableCell>
-                <TableCell><strong>Details</strong></TableCell>
+                <TableCell className="vr-th"><strong>👤 Patient Name</strong></TableCell>
+                <TableCell className="vr-th"><strong>Procedure Type</strong></TableCell>
+                <TableCell className="vr-th vr-th-action"><strong>Details</strong></TableCell>
               </TableRow>
             </TableHead>
 
             <TableBody>
               {filteredRecords.map((record) => (
-                <TableRow key={record._id}>
-                  <TableCell>
+                <TableRow key={record._id} className="vr-row">
+                  <TableCell className="vr-td vr-patient">
                     {record.patientId?.fullName || 'Unknown'}
                   </TableCell>
 
-                  <TableCell>
+                  <TableCell className="vr-td">
                     {record.procedureType || 'N/A'}
                   </TableCell>
 
-                  <TableCell>
-                    <IconButton onClick={() => handleOpenDialog(record)}>
+                  <TableCell className="vr-td vr-td-action">
+                    <IconButton
+                      className="vr-expand-btn"
+                      onClick={() => handleOpenDialog(record)}
+                      aria-label="View record details"
+                      title="View details"
+                    >
                       <ExpandMoreIcon />
                     </IconButton>
                   </TableCell>
@@ -123,48 +135,54 @@ const ViewAnesthesiaRecord = () => {
       )}
 
       {/* ✅ DETAILS DIALOG */}
-      <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
-        <DialogTitle>📝 Anesthesia Record Details</DialogTitle>
+      <Dialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ className: 'vr-dialog-paper' }}
+      >
+        <DialogTitle className="vr-dialog-title">📝 Anesthesia Record Details</DialogTitle>
 
-        <DialogContent dividers>
+        <DialogContent dividers className="vr-dialog-content">
           {selectedRecord && (
             <>
-              <p>
+              <p className="vr-detail">
                 <strong>👤 Patient:</strong>{" "}
                 {selectedRecord.patientId?.fullName || 'Unknown'}
               </p>
 
-              <p>
+              <p className="vr-detail">
                 <strong>🏥 Procedure Type:</strong>{" "}
                 {selectedRecord.procedureType || 'N/A'}
               </p>
 
-              <p>
+              <p className="vr-detail">
                 <strong>👨‍⚕️ Anesthetist:</strong>{" "}
                 {selectedRecord.anestheticId?.userId?.name || 'N/A'}
               </p>
 
-              <p>
+              <p className="vr-detail">
                 <strong>💉 Anesthesia:</strong>{" "}
                 {selectedRecord.anesthesiaName || 'N/A'} (
                 {selectedRecord.anesthesiaType || 'N/A'})
               </p>
 
-              <p>
+              <p className="vr-detail">
                 <strong>⏱️ Induce Time:</strong>{" "}
                 {selectedRecord.induceTime
                   ? new Date(selectedRecord.induceTime).toLocaleString()
                   : 'N/A'}
               </p>
 
-              <p>
+              <p className="vr-detail">
                 <strong>✅ End Time:</strong>{" "}
                 {selectedRecord.endTime
                   ? new Date(selectedRecord.endTime).toLocaleString()
                   : 'N/A'}
               </p>
 
-              <p>
+              <p className="vr-detail">
                 <strong>💊 Medicines Used:</strong>{" "}
                 {selectedRecord.medicinesUsedText || 'N/A'}
               </p>
@@ -172,8 +190,12 @@ const ViewAnesthesiaRecord = () => {
           )}
         </DialogContent>
 
-        <DialogActions>
-          <Button onClick={handleCloseDialog} variant="contained">
+        <DialogActions className="vr-dialog-actions">
+          <Button
+            onClick={handleCloseDialog}
+            variant="contained"
+            className="vr-btn-close"
+          >
             Close
           </Button>
         </DialogActions>
@@ -185,32 +207,3 @@ const ViewAnesthesiaRecord = () => {
 };
 
 export default ViewAnesthesiaRecord;
-
-// 🎨 STYLES
-const styles = {
-  container: {
-    maxWidth: '900px',
-    margin: '2rem auto',
-    padding: '1rem',
-    fontFamily: 'Segoe UI, sans-serif'
-  },
-  heading: {
-    textAlign: 'center',
-    marginBottom: '1rem',
-    color: '#003366'
-  },
-  searchInput: {
-    width: '100%',
-    padding: '10px',
-    fontSize: '15px',
-    borderRadius: '6px',
-    border: '1px solid #ccc',
-    marginBottom: '1.5rem'
-  },
-  centerText: {
-    textAlign: 'center',
-    marginTop: '2rem',
-    fontSize: '16px',
-    color: '#555'
-  }
-};

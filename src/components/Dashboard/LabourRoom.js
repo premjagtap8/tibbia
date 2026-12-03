@@ -4,55 +4,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import EditIcon from '@mui/icons-material/Edit';
 import { IconButton } from '@mui/material';
-
-
-// Basic modal styles; customize as needed
-const modalOverlay = {
-  position: 'fixed', top: "50px", left: 0, width: '100vw', height: '100vh',
-  background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center',
-  justifyContent: 'center', zIndex: 1000
-};
-
-const modalContent = {
-  background: '#fff',
-  padding: '1.5rem',
-  borderRadius: '8px',
-  width: '90%',
-  maxWidth: '500px',
-  maxHeight: '90vh',
-  overflowY: 'auto',
-  boxSizing: 'border-box', // Add this
-};
-
-
-const tableStyle = {
-  width: '100%',
-  borderCollapse: 'separate',
-  borderSpacing: '0',
-  marginBottom: '1rem',
-  borderRadius: '8px',
-  overflow: 'hidden',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-};
-
-const thStyle = {
-  backgroundColor: '#e6f7ff',
-  padding: '12px',
-  borderBottom: '1px solid #ccc',
-  fontWeight: 'bold',
-  textAlign: 'left',
-};
-
-const tdStyle = {
-  backgroundColor: '#f9f9f9',
-  padding: '12px',
-  borderBottom: '1px solid #ddd',
-};
-
-
-const cornerButton = {
-  padding: '6px 12px', margin: '0.25rem', cursor: 'pointer'
-};
+import './LabourRoom.css';
 
 const LabourRoom = () => {
   const [labourProcedures, setLabourProcedures] = useState([]);
@@ -62,7 +14,7 @@ const LabourRoom = () => {
     babyName: '', gender: '', dobBaby: '', timeOfBirth: '',
     weight: '', deliveryType: ''
   });
-const BASE_URL = process.env.REACT_APP_BASE_URL;
+  const BASE_URL = process.env.REACT_APP_BASE_URL;
 
   const token = localStorage.getItem('jwt');
   const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : {};
@@ -77,36 +29,36 @@ const BASE_URL = process.env.REACT_APP_BASE_URL;
         });
         const pts = patientRes.data.patients;
         setPatients(pts);
-        
+
 
         let allLabour = [];
         await Promise.all(pts.map(async p => {
-  const sched = await axios.get(`${BASE_URL}/api/procedures/schedules/${p._id}`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
+          const sched = await axios.get(`${BASE_URL}/api/procedures/schedules/${p._id}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
 
-  const labourOnly = (sched.data.procedures || [])
-    .filter(proc => proc.procedureType === 'Labour Room');
+          const labourOnly = (sched.data.procedures || [])
+            .filter(proc => proc.procedureType === 'Labour Room');
 
-  // 🔑 check if labour details already exist
-  for (let proc of labourOnly) {
-    try {
-      const detailRes = await axios.get(
-        `${BASE_URL}/api/procedures/labour-details/${proc._id}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (!detailRes.data.detail) {
-        proc.patientObj = p;
-        allLabour.push(proc);
-      }
-    } catch {
-      // if endpoint fails or no detail, still include
-      proc.patientObj = p;
-      allLabour.push(proc);
-    }
-  }
-}));
-setLabourProcedures(allLabour);
+          // 🔑 check if labour details already exist
+          for (let proc of labourOnly) {
+            try {
+              const detailRes = await axios.get(
+                `${BASE_URL}/api/procedures/labour-details/${proc._id}`,
+                { headers: { Authorization: `Bearer ${token}` } }
+              );
+              if (!detailRes.data.detail) {
+                proc.patientObj = p;
+                allLabour.push(proc);
+              }
+            } catch {
+              // if endpoint fails or no detail, still include
+              proc.patientObj = p;
+              allLabour.push(proc);
+            }
+          }
+        }));
+        setLabourProcedures(allLabour);
 
       } catch (err) {
         toast.error('Failed to fetch Labour Room procedures');
@@ -145,8 +97,8 @@ setLabourProcedures(allLabour);
     const payload = {
       ...form,
       procedureScheduleId: selectedProcedure._id,
-     patientId: selectedProcedure.patientObj?._id, 
-     capturedByUserId: user.userId
+      patientId: selectedProcedure.patientObj?._id,
+      capturedByUserId: user.userId
     };
     try {
       await axios.post(`${BASE_URL}/api/procedures/labour-details`, payload, {
@@ -162,101 +114,168 @@ setLabourProcedures(allLabour);
   };
 
   return (
-    <div style={{ maxWidth: '1000px' }}>
-      <h2>Labour Room Scheduled Patients</h2>
+    <div className="lr-page">
+      <div className="lr-header">
+        <div>
+          <h2 className="lr-title">Labour Room Scheduled Patients</h2>
+          <p className="lr-subtitle">Use the edit icon to record the delivery details</p>
+        </div>
+        <span className="lr-count">{labourProcedures.length} scheduled</span>
+      </div>
 
-      <table style={tableStyle}>
-       <thead>
-  <tr>
-    <th style={thStyle}>Sr. No.</th>
-    <th style={thStyle}>Patient</th>
-    <th style={thStyle}>Scheduled Date</th>
-    <th style={thStyle}>Actions</th>
-  </tr>
-</thead>
+      <div className="lr-card">
+        <div className="lr-table-wrap">
+          <table className="lr-table">
+            <thead>
+              <tr>
+                <th>Sr. No.</th>
+                <th>Patient</th>
+                <th>Scheduled Date</th>
+                <th className="lr-th-action">Actions</th>
+              </tr>
+            </thead>
 
-   <tbody>
-  {labourProcedures.length === 0 ? (
-    <tr>
-      <td style={{ ...tdStyle, textAlign: 'center' }} colSpan="4">
-        No Labour Room schedules.
-      </td>
-    </tr>
-  ) : labourProcedures.map((p, idx) => (
-    <tr key={p._id}>
-      <td style={{ ...tdStyle, backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f0f8ff' }}>
-        {idx + 1}
-      </td>
-      <td style={{ ...tdStyle, backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f0f8ff' }}>
-        {patients.find(pt => pt._id === p.patientId)?.fullName || p.patientId}
-      </td>
-      <td style={{ ...tdStyle, backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f0f8ff' }}>
-        {new Date(p.scheduledDateTime).toLocaleString()}
-      </td>
-      <td style={{ ...tdStyle, backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f0f8ff' }}>
-        <IconButton
-          onClick={() => setSelectedProcedure(p)}
-          style={{ padding: '6px' }}
-          color="primary"
-        >
-          <EditIcon />
-        </IconButton>
-      </td>
-    </tr>
-  ))}
-</tbody>
-
-
-      </table>
+            <tbody>
+              {labourProcedures.length === 0 ? (
+                <tr>
+                  <td className="lr-empty" colSpan="4">
+                    No Labour Room schedules.
+                  </td>
+                </tr>
+              ) : labourProcedures.map((p, idx) => (
+                <tr key={p._id}>
+                  <td data-label="Sr. No.">
+                    {idx + 1}
+                  </td>
+                  <td data-label="Patient" className="lr-patient">
+                    {patients.find(pt => pt._id === p.patientId)?.fullName || p.patientId}
+                  </td>
+                  <td data-label="Scheduled Date">
+                    {new Date(p.scheduledDateTime).toLocaleString()}
+                  </td>
+                  <td data-label="Actions" className="lr-td-action">
+                    <IconButton
+                      className="lr-edit-btn"
+                      onClick={() => setSelectedProcedure(p)}
+                      color="primary"
+                      aria-label="Edit labour room details"
+                      title="Edit details"
+                    >
+                      <EditIcon />
+                    </IconButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {selectedProcedure && (
-        <div style={modalOverlay}>
-          <div style={modalContent}>
-            <h3>Labour Room Details – {patients.find(pt => pt._id === selectedProcedure.patientId)?.fullName}</h3>
-           <form
-  onSubmit={handleSubmit}
-  style={{
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.75rem',
-    width: '100%',
-    boxSizing: 'border-box'
-  }}
->
+        <div className="lr-overlay">
+          <div className="lr-modal">
+            <div className="lr-modal-head">
+              <h3 className="lr-modal-title">
+                Labour Room Details – {patients.find(pt => pt._id === selectedProcedure.patientId)?.fullName}
+              </h3>
+            </div>
 
-              <input name="babyName" value={form.babyName} onChange={handleChange} placeholder="Baby Name" required style={{ width: '100%', padding: '0.5em', fontSize: '1em' }}
-/>
-              <select name="gender" value={form.gender} onChange={handleChange} required style={{ width: '100%', padding: '0.5em', fontSize: '1em' }}
->
-                <option value="">Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-              <input type="date" name="dobBaby" value={form.dobBaby} onChange={handleChange} required  style={{ width: '100%', padding: '0.5em', fontSize: '1em' }}
-/>
-              <input type="time" name="timeOfBirth" value={form.timeOfBirth} onChange={handleChange} required style={{ width: '100%', padding: '0.5em', fontSize: '1em' }}
- />
-              <input name="weight" value={form.weight} onChange={handleChange} placeholder="Weight (e.g. 2.8 kg)" style={{ width: '100%', padding: '0.5em', fontSize: '1em' }}
- />
-              <select name="deliveryType" value={form.deliveryType} onChange={handleChange} required style={{ width: '100%', padding: '0.5em', fontSize: '1em' }}
->
-                <option value="">Delivery Type</option>
-                <option value="Normal">Normal</option>
-                <option value="C-section">C-section</option>
-              </select>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
+            <form className="lr-form" onSubmit={handleSubmit}>
+              <div className="lr-field">
+                <label className="lr-label" htmlFor="lr-babyName">Baby Name</label>
+                <input
+                  id="lr-babyName"
+                  className="lr-control"
+                  name="babyName"
+                  value={form.babyName}
+                  onChange={handleChange}
+                  placeholder="Baby Name"
+                  required
+                />
+              </div>
+
+              <div className="lr-field">
+                <label className="lr-label" htmlFor="lr-gender">Gender</label>
+                <select
+                  id="lr-gender"
+                  className="lr-control"
+                  name="gender"
+                  value={form.gender}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div className="lr-row">
+                <div className="lr-field">
+                  <label className="lr-label" htmlFor="lr-dobBaby">Date of Birth</label>
+                  <input
+                    id="lr-dobBaby"
+                    className="lr-control"
+                    type="date"
+                    name="dobBaby"
+                    value={form.dobBaby}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="lr-field">
+                  <label className="lr-label" htmlFor="lr-timeOfBirth">Time of Birth</label>
+                  <input
+                    id="lr-timeOfBirth"
+                    className="lr-control"
+                    type="time"
+                    name="timeOfBirth"
+                    value={form.timeOfBirth}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="lr-field">
+                <label className="lr-label" htmlFor="lr-weight">Weight</label>
+                <input
+                  id="lr-weight"
+                  className="lr-control"
+                  name="weight"
+                  value={form.weight}
+                  onChange={handleChange}
+                  placeholder="Weight (e.g. 2.8 kg)"
+                />
+              </div>
+
+              <div className="lr-field">
+                <label className="lr-label" htmlFor="lr-deliveryType">Delivery Type</label>
+                <select
+                  id="lr-deliveryType"
+                  className="lr-control"
+                  name="deliveryType"
+                  value={form.deliveryType}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Delivery Type</option>
+                  <option value="Normal">Normal</option>
+                  <option value="C-section">C-section</option>
+                </select>
+              </div>
+
+              <div className="lr-actions">
                 <button
                   type="button"
+                  className="lr-btn lr-btn-cancel"
                   onClick={() => setSelectedProcedure(null)}
-                  style={{ ...cornerButton, background: '#ccc' }}
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  style={{ ...cornerButton, background: '#28a745', color: '#fff' }}
-                >
+                <button type="submit" className="lr-btn lr-btn-primary">
                   Save
                 </button>
               </div>

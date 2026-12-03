@@ -1,0 +1,515 @@
+/* All classes use the "lr-" prefix so they never clash with the layout CSS.
+   Colours match the receptionist sidebar (rd- theme). */
+
+.lr-page {
+  --lr-primary: #087f5b;
+  --lr-primary-dark: #064e3b;
+  --lr-primary-mid: #0f7a57;
+  --lr-primary-light: #e5f4ee;
+  --lr-bg: #f4f8f6;
+  --lr-text-dark: #243b36;
+  --lr-text-muted: #5f6f69;      /* darker for readable contrast */
+  --lr-border: #e7eeea;
+  --lr-control-border: #cfdcd6;
+  --lr-focus: #12a87a;
+  --lr-danger: #c0392b;
+  --lr-radius: 14px;
+
+  width: 100%;
+  min-width: 0; /* lets the page shrink inside a flex layout next to a sidebar */
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lr-page *,
+.lr-page *::before,
+.lr-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+.lr-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.lr-title {
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); /* fluid type */
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--lr-text-dark);
+  text-wrap: balance;
+}
+
+.lr-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--lr-text-muted);
+}
+
+.lr-count {
+  padding: 7px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--lr-primary-dark);
+  background: var(--lr-primary-light);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------- Table card ---------- */
+.lr-card {
+  container: lr-card / inline-size; /* layout responds to the card's real width */
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--lr-border);
+  border-radius: var(--lr-radius);
+  box-shadow: 0 1px 2px rgba(6, 78, 59, 0.05), 0 8px 24px rgba(6, 78, 59, 0.06);
+  overflow: hidden;
+}
+
+.lr-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.lr-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lr-table thead th {
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--lr-primary-dark);
+  white-space: nowrap;
+}
+
+.lr-table .lr-th-action {
+  text-align: center;
+}
+
+.lr-table tbody td {
+  padding: 14px 18px;
+  font-size: 0.84375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--lr-text-dark);
+  border-bottom: 1px solid var(--lr-border);
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+.lr-table tbody tr:nth-child(even) td {
+  background: #f9fcfa;
+}
+
+.lr-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lr-table .lr-patient {
+  font-weight: 600;
+}
+
+.lr-table .lr-td-action {
+  text-align: center;
+}
+
+.lr-table .lr-empty {
+  padding: 40px 18px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--lr-text-muted);
+}
+
+/* ---------- Edit button ---------- */
+.lr-table .lr-edit-btn {
+  width: 44px; /* comfortable touch target */
+  height: 44px;
+  color: var(--lr-primary);
+  background: var(--lr-primary-light);
+  border-radius: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+
+.lr-table .lr-edit-btn:active {
+  transform: scale(0.95);
+}
+
+.lr-table .lr-edit-btn:focus-visible {
+  outline: 3px solid var(--lr-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Modal ---------- */
+.lr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100; /* above the sidebar (1001) and topbar (900) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 40, 32, 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: lr-fade 0.2s ease;
+}
+
+/* Stops the page behind from scrolling while the modal is open */
+body:has(.lr-overlay) {
+  overflow: hidden;
+}
+
+.lr-modal {
+  container: lr-modal / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;       /* fallback */
+  max-height: 92dvh;      /* accounts for mobile browser toolbars */
+  overflow: hidden;       /* only the form scrolls, the heading stays put */
+  background: #ffffff;
+  border: 1px solid var(--lr-border);
+  border-radius: var(--lr-radius);
+  box-shadow: 0 24px 60px rgba(6, 40, 30, 0.25);
+  animation: lr-rise 0.24s ease;
+}
+
+.lr-modal-head {
+  flex-shrink: 0;
+  padding: 18px 24px;
+  background: var(--lr-primary-dark);
+}
+
+.lr-modal-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.lr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0; /* allows this flex child to scroll */
+  margin: 0;
+  padding: 22px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lr-form > * {
+  flex-shrink: 0;
+}
+
+.lr-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lr-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--lr-text-muted);
+}
+
+/* Marks only the fields that are already "required" in the JSX */
+.lr-field:has(.lr-control:required) .lr-label::after {
+  content: " *";
+  color: var(--lr-danger);
+}
+
+.lr-control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming on focus */
+  line-height: 1.4;
+  color: var(--lr-text-dark);
+  color-scheme: light;
+  background-color: #ffffff;
+  border: 1px solid var(--lr-control-border);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Consistent dropdown arrow across browsers */
+select.lr-control {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23087f5b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* iOS Safari sizes and centres date/time inputs differently */
+input.lr-control[type="date"],
+input.lr-control[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.lr-control::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.lr-control::placeholder {
+  color: #6f7f79;
+  opacity: 1;
+}
+
+.lr-control:focus {
+  outline: 2px solid transparent; /* still visible in forced-colours mode */
+  border-color: var(--lr-primary);
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.18);
+}
+
+.lr-control:user-invalid {
+  border-color: var(--lr-danger);
+}
+
+.lr-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lr-border);
+}
+
+.lr-btn {
+  min-height: 46px;
+  padding: 10px 26px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+
+.lr-btn:active {
+  transform: scale(0.98);
+}
+
+.lr-btn:focus-visible {
+  outline: 3px solid var(--lr-focus);
+  outline-offset: 2px;
+}
+
+.lr-btn-cancel {
+  color: var(--lr-text-dark);
+  background: #ffffff;
+  border: 1px solid var(--lr-control-border);
+}
+
+.lr-btn-primary {
+  color: #ffffff;
+  background: var(--lr-primary-mid);
+  border: 1px solid var(--lr-primary-mid);
+}
+
+@keyframes lr-fade {
+  from { opacity: 0; }
+}
+
+@keyframes lr-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* ---------- Hover effects: only for devices that can hover ---------- */
+@media (hover: hover) {
+  .lr-table tbody tr:hover td {
+    background: #f1f8f5;
+  }
+
+  .lr-table .lr-edit-btn:hover {
+    color: #ffffff;
+    background: var(--lr-primary-mid);
+  }
+
+  .lr-control:hover:not(:focus):not(:user-invalid) {
+    border-color: #9fbfb1;
+  }
+
+  .lr-btn-cancel:hover {
+    background: var(--lr-bg);
+    border-color: #b9ccc3;
+  }
+
+  .lr-btn-primary:hover {
+    background: var(--lr-primary-dark);
+    border-color: var(--lr-primary-dark);
+  }
+}
+
+/* ---------- Narrow table card (phones, tablets beside a sidebar) ---------- */
+@container lr-card (max-width: 600px) {
+  .lr-table,
+  .lr-table tbody tr {
+    display: block;
+  }
+
+  /* Hide the header visually but keep it for screen readers */
+  .lr-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lr-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 12px;
+    padding: 12px;
+    background: var(--lr-bg);
+  }
+
+  .lr-table tbody tr {
+    min-width: 0;
+    padding: 4px 14px;
+    background: #ffffff;
+    border: 1px solid var(--lr-border);
+    border-radius: 12px;
+  }
+
+  .lr-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding: 11px 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  /* Removes zebra and hover fills inside the cards */
+  .lr-table tbody tr:nth-child(n) td {
+    background: transparent;
+  }
+
+  .lr-table tbody tr td:not(:last-child) {
+    border-bottom: 1px solid var(--lr-border);
+  }
+
+  .lr-table tbody tr td:last-child {
+    border-bottom: none;
+  }
+
+  /* Uses the data-label attributes already in your JSX */
+  .lr-table tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--lr-text-muted);
+  }
+
+  .lr-table tbody td.lr-empty {
+    display: block;
+    padding: 32px 12px;
+    text-align: center;
+  }
+
+  .lr-table tbody td.lr-empty::before {
+    content: none;
+  }
+}
+
+/* ---------- Narrow modal ---------- */
+@container lr-modal (max-width: 420px) {
+  .lr-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lr-modal-head {
+    padding: 16px 18px;
+  }
+
+  .lr-form {
+    padding: 18px;
+  }
+
+  .lr-btn {
+    flex: 1; /* side by side, so visual order matches Tab order */
+  }
+}
+
+/* ---------- Phone modal: bottom sheet ---------- */
+@media (max-width: 599.98px) {
+  .lr-overlay {
+    align-items: flex-end;
+    padding: 24px 0 0;
+  }
+
+  .lr-modal {
+    max-width: 100%;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .lr-actions {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lr-overlay,
+  .lr-modal {
+    animation: none;
+  }
+
+  .lr-table .lr-edit-btn,
+  .lr-control,
+  .lr-btn {
+    transition: none;
+  }
+
+  .lr-table .lr-edit-btn:active,
+  .lr-btn:active {
+    transform: none;
+  }
+}

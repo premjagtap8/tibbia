@@ -1,0 +1,222 @@
+/* All classes use the "pf-" prefix so they never clash with the layout CSS.
+   Colours match the receptionist sidebar (rd- theme). */
+
+.pf-page {
+  --pf-primary: #087f5b;
+  --pf-primary-dark: #064e3b;
+  --pf-primary-mid: #0f7a57;
+  --pf-bg: #f4f8f6;
+  --pf-text-dark: #243b36;
+  --pf-text-muted: #5f6f69;      /* darker for readable contrast */
+  --pf-border: #e7eeea;
+  --pf-control-border: #cfdcd6;  /* inputs need a more visible edge */
+  --pf-focus: #12a87a;
+  --pf-danger: #c0392b;
+  --pf-radius: 14px;
+
+  width: 100%;
+  min-width: 0; /* lets the page shrink inside a flex layout next to a sidebar */
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pf-page *,
+.pf-page *::before,
+.pf-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Card ---------- */
+.pf-card {
+  container: pf-card / inline-size; /* layout responds to the card's real width */
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius);
+  box-shadow: 0 1px 2px rgba(6, 78, 59, 0.05), 0 12px 32px rgba(6, 78, 59, 0.07);
+  overflow: hidden;
+}
+
+.pf-card-head {
+  padding: 22px 28px;
+  background: linear-gradient(135deg, var(--pf-primary-dark), var(--pf-primary-mid));
+}
+
+.pf-title {
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); /* fluid type */
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.pf-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #d5f0e4;
+}
+
+/* ---------- Form ---------- */
+.pf-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin: 0; /* guards against global form margins */
+  padding: 28px;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pf-field-full {
+  grid-column: 1 / -1;
+}
+
+/* Conditional fields can leave an empty half-row above Date & Time.
+   If the field just before it sits in the left column, stretch it. */
+.pf-field:nth-child(odd):has(+ .pf-field-full) {
+  grid-column: 1 / -1;
+}
+
+.pf-label {
+  margin: 0; /* guards against global label margins */
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--pf-text-muted);
+}
+
+/* Marks only the fields that are already "required" in the JSX */
+.pf-field:has(.pf-control:required) .pf-label::after {
+  content: " *";
+  color: var(--pf-danger);
+}
+
+.pf-control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming on focus */
+  line-height: 1.4;
+  color: var(--pf-text-dark);
+  color-scheme: light;
+  background-color: #ffffff;
+  border: 1px solid var(--pf-control-border);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+/* Consistent dropdown arrow across browsers */
+select.pf-control {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23087f5b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* iOS Safari sizes and centres date inputs differently */
+input.pf-control[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pf-control::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.pf-control:focus {
+  outline: 2px solid transparent; /* still visible in forced-colours mode */
+  border-color: var(--pf-primary);
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.18);
+}
+
+/* Shows errors only after the user has interacted or tried to submit */
+.pf-control:user-invalid {
+  border-color: var(--pf-danger);
+}
+
+/* ---------- Submit ---------- */
+.pf-submit {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 12px 28px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--pf-primary-mid);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+}
+
+.pf-submit:active {
+  transform: scale(0.98);
+}
+
+.pf-submit:focus-visible {
+  outline: 3px solid var(--pf-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Hover effects: only for devices that can hover ---------- */
+@media (hover: hover) {
+  .pf-control:hover:not(:focus):not(:user-invalid) {
+    border-color: #9fbfb1;
+  }
+
+  .pf-submit:hover {
+    background: var(--pf-primary-dark);
+    box-shadow: 0 8px 18px rgba(6, 78, 59, 0.22);
+  }
+}
+
+/* ---------- Narrow card (phones, tablets beside a sidebar) ---------- */
+@container pf-card (max-width: 560px) {
+  .pf-card-head {
+    padding: 16px 18px;
+  }
+
+  .pf-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 18px;
+  }
+
+  .pf-submit {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pf-control,
+  .pf-submit {
+    transition: none;
+  }
+
+  .pf-submit:active {
+    transform: none;
+  }
+}

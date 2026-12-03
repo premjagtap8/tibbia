@@ -1,339 +1,679 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+/* Before: ECG line + note hidden on viewports <= 800px tall (i.e. at 100% zoom) */
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:'Poppins',sans-serif;
-}
+/* After: they stay visible; the panel is always as tall as the login card */
 
-body{
-  margin:0;
-  overflow:hidden;
-}
+/* ---------- Design tokens (no green, no blue) ---------- */
+.hms-login-page {
+  --hms-primary: #7a2c6f;
+  --hms-primary-dark: #4a1544;
+  --hms-primary-soft: #f7ecf5;
+  --hms-accent: #f2a33a;
+  --hms-bg: #faf6f9;
+  --hms-surface: #ffffff;
+  --hms-text: #2a1a28;
+  --hms-muted: #766474;
+  --hms-border: #e8d8e5;
+  --hms-radius: 16px;
+  --hms-shadow: 0 20px 50px rgba(74, 21, 68, 0.14);
 
-.login-page{
-  width:100%;
-  height:100vh;
-  position:relative;
-  background:url('../../assets/loginbj.jpeg')
-  center center/cover no-repeat;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
+  font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+  color: var(--hms-text);
+  background: var(--hms-bg);
+  box-sizing: border-box;
 
-/* Overlay */
-
-.overlay{
-  position:absolute;
-  inset:0;
-  background:rgba(255,255,255,.28);
-  backdrop-filter:blur(2px);
-}
-
-/* Logo */
-
-.top-logo{
-  position:absolute;
-  top:25px;
-  left:50%;
-  transform:translateX(-50%);
-  z-index:3;
-  text-align:center;
-}
-
-.top-logo img{
-  width:80px;
-}
-
-.top-logo h2{
-  color:#00695c;
-  font-size:20px;
-  margin-top:5px;
-  font-weight:700;
-}
-
-/* Welcome */
-
-.welcome-text{
-  position:absolute;
-  top:40px;
-  width:100%;
-  text-align:center;
-  z-index:3;
-}
-
-.welcome-text h1{
-  font-size:28px;
-  color:#222;
-  font-weight:500;
-}
-
-.welcome-text p{
-  color:#444;
-  margin-top:8px;
-}
-
-/* Quote */
-
-.quote-box{
-  position:absolute;
-  left:8%;
-  top:50%;
-  transform:translateY(-50%);
-  z-index:3;
-  max-width:420px;
-}
-
-.quote-box h2{
-  font-size:28px;
-  line-height:1.5;
-  font-weight:400;
-  color:#222;
-}
-
-.quote-box p{
-  margin-top:30px;
-  font-size:18px;
-  color:#333;
-}
-
-/* Login Card */
-
-.login-card{
-  width:430px;
-  padding:10px;
-  background:rgba(255,255,255,.92);
-  border-radius:16px;
-  box-shadow:0 15px 35px rgba(0,0,0,.18);
-  position:relative;
-  z-index:3;
-}
-
-.login-heading{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  margin-bottom:28px;
-}
-
-.lock-icon{
-  font-size:30px;
-  color:#00695c;
-  margin-bottom:10px;
-}
-
-.login-heading h2{
-  color:#222;
-  font-size:20px;
-}
-
-/* Inputs */
-
-.login-card input{
-  width:100%;
-  height:50px;
-  border:1px solid #999;
-  border-radius:8px;
-  padding:0 16px;
-  margin-bottom:18px;
-  font-size:15px;
-  outline:none;
-}
-
-.login-card input:focus{
-  border-color:#00695c;
-}
-
-/* Password */
-
-.password-wrapper{
-  position:relative;
-}
-
-.password-toggle{
-  position:absolute;
-  right:15px;
-  top:35%;
-  cursor:pointer;
-  color:#555;
-}
-
-/* Button */
-
-.login-btn{
-  width:100%;
-  height:50px;
-  border:none;
-  border-radius:8px;
-  background:linear-gradient(
-    90deg,
-    #00695c,
-    #0b7a6e
-  );
-  color:white;
-  font-size:18px;
-  cursor:pointer;
-  transition:.3s;
-  box-shadow:0 6px 18px rgba(0,105,92,.3);
-}
-
-.login-btn:hover{
-  transform:translateY(-2px);
-}
-
-/* Bottom Links */
-
-.bottom-links{
-  display:flex;
-  justify-content:space-between;
-  margin-top:18px;
-}
-
-.register-link,
-.forgot-link{
-  text-decoration:none;
-  color:#455a64;
-  font-size:14px;
-  font-weight:500;
-  transition:.3s;
-}
-
-.register-link:hover,
-.forgot-link:hover{
-  color:#00695c;
-}
-
-/* Footer */
-
-.footer-links{
-  position:absolute;
-  bottom:25px;
-  width:100%;
-  text-align:center;
-  z-index:3;
-  color:#444;
-  font-size:14px;
-}
-
-/* Responsive */
-
-@media(max-width:900px){
-
-  .quote-box{
-    display:none;
-  }
-
-  .login-card{
-    width:90%;
-    padding:30px;
-  }
-
-  .welcome-text h1{
-    font-size:22px;
-  }
-
-  .bottom-links{
-    flex-direction:column;
-    gap:10px;
-    text-align:center;
-  }
-}
-/* ================= DESIGNATION GRID ================= */
-
-.designation-grid {
-  margin-top: 18px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  width: 100%;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-.designation-card {
-  background: #fff;
-  border: 1px solid #e2e2e2;
-  border-radius: 10px;
-  padding: 10px 6px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-  min-height: 50px;
+.hms-login-page *,
+.hms-login-page *::before,
+.hms-login-page *::after {
+  box-sizing: inherit;
+}
+
+/* Toastify wrapper is an empty div; keep it out of grid flow */
+.hms-login-page > .Toastify {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---------- Left: brand panel with photo ---------- */
+.hms-login-brand {
+  grid-column: 1;
+  grid-row: 1;
+
+  /* Photo focal point (the doctor). Tweak these two numbers to nudge the photo */
+  --hms-bg-x: 86%;
+  --hms-bg-y: 18%;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) clamp(32px, 4.5vw, 64px);
+  color: #fff;
+  background: linear-gradient(155deg, var(--hms-primary) 0%, var(--hms-primary-dark) 100%);
+}
+
+/* Photo fills the panel (bottom layer) */
+.hms-login-brand > .hms-login-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hms-bg-x) var(--hms-bg-y);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Plum overlay: strong behind the text, fades out above it */
+.hms-login-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to top,
+      rgba(46, 12, 42, 0.97) 0%,
+      rgba(46, 12, 42, 0.92) 34%,
+      rgba(46, 12, 42, 0.6) 54%,
+      rgba(46, 12, 42, 0.15) 72%,
+      rgba(46, 12, 42, 0) 88%
+    );
+}
+
+/* Content sits above photo (0) and overlay (1) */
+.hms-login-brand > *:not(.hms-login-bg) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Frosted card so the logo is readable on the bright top of the photo */
+.hms-login-logo {
+  align-self: flex-start;
+  display: flex;
   align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 10px;
+  color: var(--hms-primary-dark);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(74, 21, 68, 0.18);
 }
 
-.designation-card:hover {
-  transform: translateY(-2px);
-  border-color: #0b7d6f;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+.hms-login-logo-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--hms-primary), var(--hms-primary-dark));
+  color: #fff;
+  font-size: 18px;
 }
 
-.designation-card span {
-  font-size: 24px;
-  margin-bottom: 6px;
-  line-height: 1;
+.hms-login-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
 }
 
-.designation-card p {
-  margin: 0;
-  color: #8B5E3C;
+.hms-login-logo-text strong {
+  font-size: 1rem;
   font-weight: 600;
-  font-size: 13px;
-  line-height: 1.2;
 }
 
-/* ================= TABLET ================= */
+.hms-login-logo-text span {
+  font-size: 0.76rem;
+  color: var(--hms-muted);
+}
 
-@media (max-width: 768px) {
-  .designation-grid {
-    gap: 8px;
+/* margin-top:auto pushes text + note to the bottom, over the gradient */
+.hms-login-brand-body {
+  margin-top: auto;
+  max-width: 600px;
+}
+
+.hms-login-badge {
+  display: inline-block;
+  padding: 7px 16px;
+  margin-bottom: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--hms-primary-dark);
+  background: var(--hms-accent);
+  border-radius: 999px;
+}
+
+.hms-login-brand h1 {
+  margin: 0 0 16px;
+  font-size: clamp(1.7rem, 2.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+
+.hms-login-brand-body > p {
+  margin: 0;
+  max-width: 50ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  opacity: 0.92;
+}
+
+/* ECG wave: margin-bottom is 0; the modules block owns the space below */
+.hms-login-ecg {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 22px 0 0;
+}
+
+.hms-login-ecg path {
+  fill: none;
+  stroke: var(--hms-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: hms-ecg 3.2s ease-in-out infinite;
+}
+
+@keyframes hms-ecg {
+  0%   { stroke-dashoffset: 900; }
+  60%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0.2; }
+}
+
+/* The gap above the tiles doesn't depend on the ECG line */
+.hms-login-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.hms-login-module {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 14px 16px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.35;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.hms-login-module:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.hms-login-module-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  color: var(--hms-primary-dark);
+  background: var(--hms-accent);
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.hms-login-brand-note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  opacity: 0.78;
+}
+
+/* ---------- Right: login panel ---------- */
+.hms-login-panel {
+  grid-column: 2;
+  grid-row: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 56px);
+  min-width: 0;
+}
+
+.hms-login-card {
+  width: 100%;
+  max-width: 480px;
+  padding: clamp(28px, 3.4vw, 44px);
+  background: var(--hms-surface);
+  border: 1px solid var(--hms-border);
+  border-radius: 22px;
+  box-shadow: var(--hms-shadow);
+}
+
+.hms-login-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.hms-login-heading-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  background: var(--hms-primary-soft);
+  border-radius: 15px;
+}
+
+.hms-login-heading-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--hms-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hms-login-heading h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.hms-login-heading p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--hms-muted);
+}
+
+/* ---------- Fields ---------- */
+.hms-login-field {
+  margin-bottom: 22px;
+}
+
+.hms-login-field label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hms-login-field input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--hms-text);
+  background: #fff;
+  border: 1.5px solid var(--hms-border);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hms-login-field input::placeholder {
+  color: #b3a3b0;
+}
+
+.hms-login-field input:hover {
+  border-color: #d2b6cd;
+}
+
+.hms-login-field input:focus {
+  border-color: var(--hms-primary);
+  box-shadow: 0 0 0 4px rgba(122, 44, 111, 0.14);
+}
+
+.hms-login-password {
+  position: relative;
+}
+
+.hms-login-password input {
+  padding-right: 52px;
+}
+
+.hms-login-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--hms-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.hms-login-toggle:hover {
+  color: var(--hms-primary);
+  background: var(--hms-primary-soft);
+}
+
+.hms-login-toggle:focus-visible {
+  outline: 2px solid var(--hms-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Login button ---------- */
+.hms-login-btn {
+  width: 100%;
+  height: 52px;
+  margin-top: 8px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(135deg, var(--hms-primary), var(--hms-primary-dark));
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(122, 44, 111, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.hms-login-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 28px rgba(122, 44, 111, 0.38);
+  transform: translateY(-1px);
+}
+
+.hms-login-btn:active {
+  transform: translateY(0);
+}
+
+.hms-login-btn:focus-visible {
+  outline: 3px solid var(--hms-accent);
+  outline-offset: 3px;
+}
+
+.hms-login-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 0.78rem;
+  color: var(--hms-muted);
+}
+
+.hms-login-secure svg {
+  color: var(--hms-accent);
+}
+
+/* ---------- Divider ---------- */
+.hms-login-divider {
+  position: relative;
+  margin: 30px 0 22px;
+  text-align: center;
+}
+
+.hms-login-divider::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--hms-border);
+}
+
+.hms-login-divider span {
+  position: relative;
+  padding: 0 14px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--hms-muted);
+  background: var(--hms-surface);
+}
+
+/* ---------- Role chips ---------- */
+.hms-login-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hms-login-role {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--hms-text);
+  background: #fff;
+  border: 1.5px solid var(--hms-border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease,
+    transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.hms-login-role-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--hms-primary);
+  background: var(--hms-primary-soft);
+  border-radius: 11px;
+  font-size: 16px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hms-login-role:hover {
+  border-color: var(--hms-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(122, 44, 111, 0.12);
+}
+
+.hms-login-role.is-active {
+  border-color: var(--hms-primary);
+  background: var(--hms-primary-soft);
+}
+
+.hms-login-role.is-active .hms-login-role-icon {
+  color: #fff;
+  background: var(--hms-primary);
+}
+
+.hms-login-role:focus-visible {
+  outline: 2px solid var(--hms-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Links + footer ---------- */
+.hms-login-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 28px;
+}
+
+.hms-login-link {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--hms-primary);
+  text-decoration: none;
+  border-bottom: 1.5px solid transparent;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.hms-login-link:hover {
+  color: var(--hms-primary-dark);
+  border-bottom-color: var(--hms-accent);
+}
+
+.hms-login-footer {
+  font-size: 0.78rem;
+  color: var(--hms-muted);
+  text-align: center;
+}
+
+/* CHANGE: the two "short desktop screens" height queries were removed here.
+   They hid the ECG wave and the note whenever the viewport was <= 800px tall
+   (which is what 100% zoom gives on most laptops), even though the panel is
+   already as tall as the login card. */
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1024px) {
+  .hms-login-page {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
   }
-
-  .designation-card {
-    min-height: 75px;
-    padding: 8px 4px;
+  .hms-login-brand {
+    --hms-bg-x: 80%;
+    --hms-bg-y: 18%;
   }
-
-  .designation-card span {
-    font-size: 20px;
+  .hms-login-ecg {
+    display: none;
   }
-
-  .designation-card p {
-    font-size: 12px;
+  .hms-login-modules {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
   }
 }
 
-/* ================= MOBILE ================= */
-
-@media (max-width: 480px) {
-  .designation-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .designation-card {
-    min-height: 70px;
-    padding: 8px 5px;
-  }
-
-  .designation-card span {
-    font-size: 18px;
-    margin-bottom: 4px;
-  }
-
-  .designation-card p {
-    font-size: 11px;
-  }
-}
-
-/* ================= SMALL MOBILE ================= */
-
-@media (max-width: 350px) {
-  .designation-grid {
+/* ---------- Small tablet / large phone: stack ---------- */
+@media (max-width: 820px) {
+  .hms-login-page {
     grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  /* Photo banner on top, login card overlapping its bottom edge */
+  .hms-login-brand {
+    --hms-bg-x: 74%;
+    --hms-bg-y: 16%;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 340px;
+    gap: 18px;
+    padding: 24px 24px 60px;
+  }
+  .hms-login-modules,
+  .hms-login-ecg,
+  .hms-login-brand-note {
+    display: none;
+  }
+  .hms-login-panel {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0 16px 36px;
+    margin-top: -32px;
+    position: relative;
+    z-index: 2;
+  }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 520px) {
+  .hms-login-brand {
+    --hms-bg-x: 72%;
+    --hms-bg-y: 12%;
+    min-height: 290px;
+    padding: 18px 18px 56px;
+  }
+  .hms-login-logo {
+    padding: 8px 14px 8px 8px;
+    gap: 10px;
+  }
+  .hms-login-logo-mark {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+  }
+  .hms-login-logo-text span {
+    display: none;
+  }
+  .hms-login-logo-text strong {
+    font-size: 0.92rem;
+  }
+  .hms-login-badge {
+    margin-bottom: 14px;
+  }
+  .hms-login-brand h1 {
+    margin-bottom: 0;
+    font-size: 1.45rem;
+  }
+  .hms-login-brand-body > p {
+    display: none;
+  }
+  .hms-login-card {
+    padding: 26px 20px;
+    border-radius: 20px;
+  }
+  .hms-login-heading {
+    margin-bottom: 26px;
+  }
+  .hms-login-field {
+    margin-bottom: 20px;
+  }
+  .hms-login-roles {
+    gap: 10px;
+  }
+  .hms-login-role {
+    padding: 14px 4px;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .hms-login-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hms-login-page *,
+  .hms-login-page *::before,
+  .hms-login-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hms-login-ecg path {
+    stroke-dashoffset: 0;
   }
 }

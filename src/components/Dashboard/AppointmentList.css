@@ -1,117 +1,382 @@
-.appointment-page{
-  padding:20px;
-  background:#f4f7fb;
-  min-height:100vh;
+/* Matches ReceptionistDashboard.css. Every rule is scoped to .appointment-page
+   so it cannot affect the sidebar, topbar or other pages.
+   The var() fallbacks are used if the page renders outside .rd-layout. */
+
+.appointment-page {
+  /* Local design tokens */
+  --al-border: var(--rd-border, #e7eeea);
+  --al-text: var(--rd-text-dark, #243b36);
+  --al-muted: #5b6b65; /* darker than #84928d so small text stays readable */
+  --al-primary: var(--rd-primary, #087f5b);
+  --al-primary-light: var(--rd-primary-light, #e5f4ee);
+  --al-primary-dark: #064e3b;
+  --al-surface: var(--rd-main-bg, #f4f8f6);
+
+  width: 100%;
+  min-width: 0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
 }
 
-.appointment-card{
-  background:white;
-  border-radius:15px;
-  padding:20px;
-  box-shadow:0 4px 12px rgba(0,0,0,.08);
+.appointment-page *,
+.appointment-page *::before,
+.appointment-page *::after {
+  box-sizing: border-box;
 }
 
-.header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:20px;
+/* The card is the query container, so the layout follows the space left
+   beside the sidebar, not the screen width. ToastContainer sits outside it. */
+.appointment-page .appointment-card {
+  container: appointments / inline-size;
+  background: #ffffff;
+  border: 1px solid var(--al-border);
+  border-radius: 16px;
+  padding: clamp(14px, 2vw, 24px);
+  box-shadow: 0 1px 2px rgb(6 78 59 / 0.04), 0 8px 24px rgb(6 78 59 / 0.05);
 }
 
-.header h2{
-  margin:0;
-  color:#1f2937;
+/* ---------- Header ---------- */
+.appointment-page .appointment-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
-.header span{
-  background:#eef2ff;
-  padding:8px 15px;
-  border-radius:20px;
-  font-weight:600;
+.appointment-page .appointment-header > div {
+  min-width: 0;
 }
 
-.table-wrapper{
-  overflow-x:auto;
+.appointment-page .appointment-header h2 {
+  margin: 0;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); /* fluid type */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--al-text);
 }
 
-table{
-  width:100%;
-  border-collapse:collapse;
+.appointment-page .appointment-header p {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--al-muted);
 }
 
-thead{
-  background:#2563eb;
-  color:white;
+.appointment-page .appointment-total {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--al-primary-light);
+  color: var(--al-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-th,
-td{
-  padding:14px;
-  text-align:left;
+/* ---------- Table ---------- */
+.appointment-page .appointment-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--al-border);
+  border-radius: 12px;
 }
 
-tbody tr{
-  border-bottom:1px solid #eee;
-  transition:.2s;
+.appointment-page .appointment-table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-tbody tr:hover{
-  background:#f9fafb;
+/* Same dark green as the sidebar */
+.appointment-page .appointment-table thead {
+  background: var(--al-primary-dark);
+  color: #ffffff;
 }
 
-.status-badge{
-  padding:6px 12px;
-  border-radius:20px;
-  font-size:13px;
-  font-weight:600;
+.appointment-page .appointment-table th,
+.appointment-page .appointment-table td {
+  padding: 13px 16px;
+  text-align: left;
+  vertical-align: middle;
 }
 
-.pending{
-  background:#fff7ed;
-  color:#ea580c;
+.appointment-page .appointment-table th {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.confirmed{
-  background:#ecfeff;
-  color:#0891b2;
+.appointment-page .appointment-table td {
+  height: 62px; /* rows with and without a button stay equal */
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--al-text);
+  overflow-wrap: break-word;
 }
 
-.arrived{
-  background:#ecfccb;
-  color:#65a30d;
+.appointment-page .appointment-table td[data-label="Patient"] {
+  font-weight: 600;
 }
 
-.completed{
-  background:#dcfce7;
-  color:#16a34a;
+.appointment-page .appointment-table td[data-label="Date"],
+.appointment-page .appointment-table td[data-label="Token"] {
+  white-space: nowrap;
 }
 
-.confirm-btn,
-.arrived-btn{
-  border:none;
-  padding:8px 14px;
-  border-radius:8px;
-  color:white;
-  cursor:pointer;
-  font-weight:600;
+.appointment-page .appointment-table tbody tr {
+  border-bottom: 1px solid var(--al-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.confirm-btn{
-  background:#2563eb;
+.appointment-page .appointment-table tbody tr:last-child {
+  border-bottom: none;
 }
 
-.arrived-btn{
-  background:#16a34a;
+/* ---------- Status badges ---------- */
+.appointment-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f1f5f3;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.confirm-btn:hover,
-.arrived-btn:hover{
-  opacity:.9;
+.appointment-page .status-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.loading,
-.no-data{
-  text-align:center;
-  padding:25px;
-  color:#666;
+.appointment-page .status-badge:empty {
+  display: none;
+}
+
+.appointment-page .status-badge.pending {
+  background: #fff4e5;
+  color: #9a4a07;
+}
+
+.appointment-page .status-badge.confirmed {
+  background: #e6f4fa;
+  color: #0b6078;
+}
+
+.appointment-page .status-badge.arrived {
+  background: var(--al-primary-light);
+  color: var(--al-primary-dark);
+}
+
+.appointment-page .status-badge.completed {
+  background: var(--al-primary-dark);
+  color: #ffffff;
+}
+
+/* ---------- Buttons ---------- */
+.appointment-page .confirm-btn,
+.appointment-page .arrived-btn {
+  min-height: 36px;
+  min-width: 96px;
+  padding: 8px 16px;
+  border: 1px solid var(--al-primary);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.appointment-page .confirm-btn {
+  background: var(--al-primary);
+  color: #ffffff;
+}
+
+.appointment-page .arrived-btn {
+  background: #ffffff;
+  color: var(--al-primary);
+}
+
+.appointment-page .confirm-btn:active,
+.appointment-page .arrived-btn:active {
+  transform: scale(0.97);
+}
+
+.appointment-page .confirm-btn:focus-visible,
+.appointment-page .arrived-btn:focus-visible {
+  outline: 3px solid var(--al-primary);
+  outline-offset: 2px;
+}
+
+/* Hover only on devices that can hover, so it never "sticks" after a tap */
+@media (hover: hover) {
+  .appointment-page .appointment-table tbody tr:hover {
+    background: var(--al-surface);
+  }
+
+  .appointment-page .confirm-btn:hover {
+    background: var(--al-primary-dark);
+    box-shadow: 0 4px 12px rgb(6 78 59 / 0.22);
+  }
+
+  .appointment-page .arrived-btn:hover {
+    background: var(--al-primary-light);
+  }
+}
+
+/* Bigger touch targets on phones and tablets */
+@media (pointer: coarse) {
+  .appointment-page .confirm-btn,
+  .appointment-page .arrived-btn {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Loading / empty ---------- */
+.appointment-page .appointment-loading,
+.appointment-page .appointment-table .appointment-no-data {
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--al-muted);
+}
+
+.appointment-page .appointment-loading::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 12px;
+  border: 3px solid var(--al-primary-light);
+  border-top-color: var(--al-primary);
+  border-radius: 50%;
+  animation: appointment-spin 0.8s linear infinite;
+}
+
+@keyframes appointment-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Tablet + mobile: rows become cards ----------
+   As many columns as fit: usually 2 on tablet, 1 on phone. */
+@container appointments (max-width: 759.98px) {
+  .appointment-page .appointment-table-wrapper {
+    overflow: visible;
+    border: none;
+  }
+
+  .appointment-page .appointment-table {
+    display: block;
+  }
+
+  /* Hidden visually but still available to screen readers */
+  .appointment-page .appointment-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .appointment-page .appointment-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 12px;
+  }
+
+  .appointment-page .appointment-table tbody tr,
+  .appointment-page .appointment-table tbody tr:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--al-border);
+    border-radius: 12px;
+  }
+
+  .appointment-page .appointment-table td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    height: auto;
+    min-height: 44px;
+    padding: 9px 14px;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .appointment-page .appointment-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--al-muted);
+    text-align: left;
+  }
+
+  .appointment-page .appointment-table td[data-label="Patient"] {
+    background: var(--al-surface);
+    border-bottom: 1px solid var(--al-border);
+    font-size: 0.875rem;
+  }
+
+  /* Button gets its own full-width footer */
+  .appointment-page .appointment-table td[data-label="Action"] {
+    margin-top: auto;
+    padding: 10px 14px 14px;
+  }
+
+  .appointment-page .appointment-table td[data-label="Action"]::before {
+    display: none;
+  }
+
+  /* No button for this status: no blank "Action" row */
+  .appointment-page .appointment-table td[data-label="Action"]:empty {
+    display: none;
+  }
+
+  .appointment-page .appointment-table td[data-label="Action"] > button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .appointment-page .appointment-table .appointment-no-data {
+    display: block;
+  }
+
+  .appointment-page .appointment-table tbody tr:only-child .appointment-no-data {
+    width: 100%;
+  }
+
+  .appointment-page .appointment-table tbody tr:has(.appointment-no-data) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .appointment-page *,
+  .appointment-page *::before {
+    transition: none !important;
+    animation-duration: 2s !important;
+  }
 }

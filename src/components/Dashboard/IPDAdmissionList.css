@@ -1,0 +1,209 @@
+/* IPD Admission list, matched to the receptionist sidebar.
+   Everything is scoped to .ipdl-page. */
+
+.ipdl-page {
+  --ipdl-border: var(--rd-border, #e7eeea);
+  --ipdl-text: var(--rd-text-dark, #243b36);
+  --ipdl-muted: #5b6b65;
+  --ipdl-primary: var(--rd-primary, #087f5b);
+  --ipdl-primary-light: var(--rd-primary-light, #e5f4ee);
+  --ipdl-primary-dark: #064e3b; /* sidebar green */
+  --ipdl-surface: var(--rd-main-bg, #f4f8f6);
+  --ipdl-action-width: 11rem;
+
+  width: 100%;
+  max-width: 960px;
+  min-width: 0;
+  margin-inline: auto;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ipdl-text);
+}
+
+.ipdl-page *,
+.ipdl-page *::before,
+.ipdl-page *::after {
+  box-sizing: border-box;
+}
+
+.ipdl-page .ipdl-card {
+  container: ipdl / inline-size;
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--ipdl-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(6 78 59 / 0.04), 0 12px 32px rgb(6 78 59 / 0.07);
+}
+
+/* ---------- Header ---------- */
+.ipdl-page .ipdl-header {
+  padding: 22px clamp(16px, 4cqi, 28px);
+  background: linear-gradient(135deg, var(--ipdl-primary-dark), #076348);
+}
+
+.ipdl-page .ipdl-title {
+  margin: 0;
+  font-size: clamp(1.1875rem, 1rem + 1cqi, 1.4375rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: #ffffff;
+}
+
+.ipdl-page .ipdl-patient {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: #d5ece2;
+}
+
+/* ---------- List ---------- */
+.ipdl-page .ipdl-body {
+  padding: clamp(16px, 4cqi, 28px);
+}
+
+.ipdl-page .ipdl-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ipdl-page .ipdl-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ipdl-action-width);
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--ipdl-border);
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ipdl-page .ipdl-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.ipdl-page .ipdl-detail {
+  min-width: 0;
+}
+
+.ipdl-page .ipdl-detail dt {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ipdl-muted);
+}
+
+.ipdl-page .ipdl-detail dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ipdl-page .ipdl-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ipdl-primary-light);
+  font-size: 0.8125rem;
+  color: var(--ipdl-primary-dark);
+}
+
+.ipdl-page .ipdl-status[data-status="Discharged"] {
+  background: #eef0ef;
+  color: var(--ipdl-muted);
+}
+
+/* ---------- Button ---------- */
+.ipdl-page .ipdl-button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ipdl-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ipdl-page .ipdl-button:active {
+  transform: scale(0.98);
+}
+
+.ipdl-page .ipdl-button:focus-visible {
+  outline: 3px solid var(--ipdl-primary);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .ipdl-page .ipdl-item:hover {
+    border-color: #bcd8cc;
+    box-shadow: 0 6px 18px rgb(6 78 59 / 0.08);
+  }
+
+  .ipdl-page .ipdl-button:hover {
+    background: var(--ipdl-primary-dark);
+  }
+}
+
+/* ---------- Empty and loading state ---------- */
+.ipdl-page .ipdl-empty {
+  margin: 0;
+  padding: 32px 16px;
+  border: 1px dashed #bcd8cc;
+  border-radius: 12px;
+  background: var(--ipdl-surface);
+  text-align: center;
+  color: var(--ipdl-muted);
+}
+
+/* ---------- Tablet and mobile (card narrower than 640px) ---------- */
+@container ipdl (max-width: 639.98px) {
+  .ipdl-page .ipdl-item {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+}
+
+/* ---------- Small phones ---------- */
+@container ipdl (max-width: 359.98px) {
+  .ipdl-page .ipdl-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (pointer: coarse) {
+  .ipdl-page .ipdl-button {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ipdl-page .ipdl-item,
+  .ipdl-page .ipdl-button {
+    transition: none;
+  }
+
+  .ipdl-page .ipdl-button:active {
+    transform: none;
+  }
+}

@@ -19,14 +19,6 @@ const PatientForm = () => {
     relatives: [{ name: "", contactNumber: "", relationship: "" }]
   });
 
-//      const [appointmentMode, setAppointmentMode] =
-// useState(false);
-
-// const [appointmentDate, setAppointmentDate] =
-// useState("");
-
-// const [slotTime, setSlotTime] =
-// useState("");
   // 🔥 NEW STATES
   const [specialties, setSpecialties] = useState([]);
 const [selectedSpecialty, setSelectedSpecialty] = useState("");
@@ -40,16 +32,12 @@ const [selectedPatient, setSelectedPatient] = useState(null);
 const [searchTerm, setSearchTerm] = useState("");
   const [submittedData, setSubmittedData] = useState(null);
 
-
-
   // Registration Type
 const [registrationType, setRegistrationType] = useState("visit");
 
 // Appointment States
 const [appointmentDate, setAppointmentDate] = useState("");
 const [slotTime, setSlotTime] = useState("");
-
-
 
   const BASE_URL = process.env.REACT_APP_BASE_URL;
 
@@ -180,10 +168,6 @@ if (
   return toast.error("Patient details missing");
 }
 
-    // if (!visitType || !assignedDoctorId) {
-    //   return toast.error("Visit details required");
-    // }
-
     if (!assignedDoctorId) {
   return toast.error("Doctor required");
 }
@@ -213,10 +197,6 @@ if (
   );
 }
 
-    // if (visitType === "OPD" && (!amount || !isPaid)) {
-    //   return toast.error("Payment required for OPD");
-    // }
-
     if (
   registrationType === "visit" &&
   visitType === "OPD" &&
@@ -224,28 +204,8 @@ if (
 ) {
   return toast.error("Payment amount required");
 }
-//     if (visitType === "OPD" && !amount) {
-//   return toast.error("Payment amount required");
-// }
 
     const token = localStorage.getItem("jwt");
-
-    // const payload = {
-    //     existingPatientId:
-    // selectedPatient?._id,
-
-    //   ...form,
-    //   aadhaarNumber: form.aadhaarNumber?.trim() || undefined,
-    //   relatives: form.relatives?.filter(r => r.name || r.contactNumber || r.relationship),
-
-    //   visitType,
-    //   assignedDoctorId,
-
-    //   payment: visitType === "OPD"
-    //     ? { amount: Number(amount), isPaid }
-    //     : undefined
-    // };
-
 
     const payload = {
   existingPatientId:
@@ -290,8 +250,6 @@ if (
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // toast.success("✅ Patient + Visit Created");
-
       toast.success(
   registrationType === "appointment"
     ? "✅ Appointment Created"
@@ -304,14 +262,6 @@ localStorage.setItem("currentPatientId", res.data.patient.patientId);
     const selectedDoctor = doctors.find(
   (doc) => doc._id === assignedDoctorId
 );
-
-// setSubmittedData({
-//   patient: res.data.patient,
-//   visit: res.data.visit,
-//   doctorName: selectedDoctor?.userId?.name || "N/A",
-//   specialty: selectedDoctor?.specialty?.name || "N/A"
-// });
-
 
 setSubmittedData({
   patient: res.data.patient,
@@ -333,9 +283,6 @@ setSubmittedData({
     err.response?.data?.message || "Failed"
   );
 }
-    // catch (err) {
-    //   toast.error(err.response?.data?.message || "Failed");
-    // }
 
   };
  useEffect(() => {
@@ -410,6 +357,10 @@ const handlePrint = () => {
 
   const win = window.open("", "", "width=1000,height=700");
 
+  /* LAYOUT FIX: print stylesheet only (no logic change).
+     - table-layout:fixed + 25% cells so label/value columns line up in every row
+     - word-break so long addresses never push the table off the page
+     - @page margin + print-color-adjust for consistent paper output */
   win.document.write(`
     <html>
       <head>
@@ -417,30 +368,50 @@ const handlePrint = () => {
 
         <style>
 
+          @page{
+            margin:12mm;
+          }
+
+          *{
+            box-sizing:border-box;
+          }
+
           body{
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             padding:20px;
             color:#000;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
           }
 
           table{
             width:100%;
             border-collapse: collapse;
+            table-layout: fixed;
           }
 
           td,th{
             border:1px solid #000;
             padding:10px;
             font-size:14px;
+            width:25%;
+            vertical-align:top;
+            word-break:break-word;
+            overflow-wrap:anywhere;
           }
 
           h1,h2,h3{
             margin:5px 0;
           }
 
+          tr{
+            page-break-inside: avoid;
+          }
+
           @media print{
             body{
               margin:0;
+              padding:0;
             }
           }
 
@@ -468,579 +439,508 @@ const handlePrint = () => {
 };
 
   return (
-    <div style={{ padding: "20px", maxWidth: "800px", margin: "auto" }}>
-      <h2>👩‍⚕️ Patient + Visit Registration</h2>
+    /* Layout styles moved from inline style to the .pf-page class */
+    <div className="pf-page">
+      <h2 className="pf-title">👩‍⚕️ Patient + Visit Registration</h2>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="pf-form">
+
+        {/* SEARCH */}
+        <section className="pf-section pf-search">
           <h3>Search Existing Patient</h3>
 
-<input
-  type="text"
-  placeholder="Search by Patient ID / Name / Contact"
-  value={searchTerm}
-  onChange={(e) => searchPatients(e.target.value)}
-/>
+          <input
+            type="text"
+            placeholder="Search by Patient ID / Name / Contact"
+            aria-label="Search by Patient ID, name or contact"
+            value={searchTerm}
+            onChange={(e) => searchPatients(e.target.value)}
+          />
 
-{
-  selectedPatient && (
-    <button
-      type="button"
-      onClick={() => {
+          {selectedPatient && (
+            <button
+              type="button"
+              className="clear-btn"
+              onClick={() => {
 
-        setSelectedPatient(null);
+                setSelectedPatient(null);
 
-        setForm({
-          fullName: "",
-          age: "",
-          gender: "",
-          dob: "",
-          contactNumber: "",
-          email: "",
-          address: "",
-          aadhaarNumber: "",
-          relatives: [
-            {
-              name: "",
-              contactNumber: "",
-              relationship: ""
-            }
-          ]
-        });
+                setForm({
+                  fullName: "",
+                  age: "",
+                  gender: "",
+                  dob: "",
+                  contactNumber: "",
+                  email: "",
+                  address: "",
+                  aadhaarNumber: "",
+                  relatives: [
+                    {
+                      name: "",
+                      contactNumber: "",
+                      relationship: ""
+                    }
+                  ]
+                });
 
-        setSearchTerm("");
-      }}
-    >
-      Clear Selected Patient
-    </button>
-  )
-}
+                setSearchTerm("");
+              }}
+            >
+              Clear Selected Patient
+            </button>
+          )}
 
-{
-  existingPatients.length > 0 && (
+          {existingPatients.length > 0 && (
+            <div className="search-results">
+              {existingPatients.map((p) => (
+                <div
+                  key={p._id}
+                  className="search-result-item"
+                  onClick={() => {
 
-    <div className="search-results">
+                    setSelectedPatient(p);
 
-      {
-        existingPatients.map((p) => (
+                    setForm({
+                      fullName: p.fullName || "",
+                      age: p.age || "",
+                      gender: p.gender || "",
+                      dob: p.dob
+                        ? p.dob.split("T")[0]
+                        : "",
+                      contactNumber: p.contactNumber || "",
+                      email: p.email || "",
+                      address: p.address || "",
+                      aadhaarNumber: p.aadhaarNumber || "",
+                      relatives:
+                        p.relatives?.length > 0
+                          ? p.relatives
+                          : [{ name: "", contactNumber: "", relationship: "" }]
+                    });
 
-          <div
-            key={p._id}
-            style={{
-              border: "1px solid #ccc",
-              padding: "10px",
-              marginBottom: "5px",
-              cursor: "pointer"
-            }}
- onClick={() => {
+                    // ❌ ye mat karo
+                    // setSearchTerm("");
 
-  setSelectedPatient(p);
+                    setExistingPatients([]);
+                  }}
+                >
+                  <b>{p.fullName}</b> ({p.patientId})
 
-  setForm({
-    fullName: p.fullName || "",
-    age: p.age || "",
-    gender: p.gender || "",
-    dob: p.dob
-      ? p.dob.split("T")[0]
-      : "",
-    contactNumber: p.contactNumber || "",
-    email: p.email || "",
-    address: p.address || "",
-    aadhaarNumber: p.aadhaarNumber || "",
-    relatives:
-      p.relatives?.length > 0
-        ? p.relatives
-        : [{ name: "", contactNumber: "", relationship: "" }]
-  });
+                  <br />
 
-  // ❌ ye mat karo
-  // setSearchTerm("");
+                  {p.contactNumber}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-  setExistingPatients([]);
-}}
-          >
+        {/* PATIENT */}
+        <section className="pf-section pf-grid">
+          <input name="fullName" placeholder="Full Name" aria-label="Full name" value={form.fullName} onChange={handleChange} readOnly={!!selectedPatient} />
+          <input
+            type="date"
+            name="dob"
+            aria-label="Date of birth"
+            title="Date of birth"
+            value={form.dob}
+            onChange={handleChange}
+            readOnly={!!selectedPatient}
+          />
+          <input name="age" placeholder="Age" aria-label="Age" value={form.age} onChange={handleChange} readOnly={!!selectedPatient} />
 
-            <b>{p.fullName}</b> ({p.patientId})
+          <select name="gender" aria-label="Gender" value={form.gender} onChange={handleChange} disabled={!!selectedPatient}>
+            <option value="">Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+          </select>
 
-            <br />
+          <input name="contactNumber" placeholder="Contact" aria-label="Contact number" inputMode="numeric" value={form.contactNumber} readOnly={!!selectedPatient} onChange={handleChange} />
+          <input name="aadhaarNumber" placeholder="Aadhaar" aria-label="Aadhaar number" inputMode="numeric" value={form.aadhaarNumber} onChange={handleChange} />
+          <input className="pf-full" name="address" placeholder="Address" aria-label="Address" value={form.address} onChange={handleChange} disabled={!!selectedPatient} />
+        </section>
 
-            {p.contactNumber}
+        {/* REGISTRATION TYPE */}
+        <section className="pf-section">
+          <h3 className="registration-title">
+            Registration Type
+          </h3>
 
+          <div className="registration-type-container">
+            <label
+              className={`registration-card ${
+                registrationType === "visit" ? "active" : ""
+              }`}
+            >
+              <input
+                type="radio"
+                value="visit"
+                checked={registrationType === "visit"}
+                onChange={() => setRegistrationType("visit")}
+              />
+              <span>Visit Registration</span>
+            </label>
+
+            <label
+              className={`registration-card ${
+                registrationType === "appointment" ? "active" : ""
+              }`}
+            >
+              <input
+                type="radio"
+                value="appointment"
+                checked={registrationType === "appointment"}
+                onChange={() => setRegistrationType("appointment")}
+              />
+              <span>Appointment Booking</span>
+            </label>
+          </div>
+        </section>
+
+        {/* VISIT / APPOINTMENT DETAILS */}
+        <section className="pf-section">
+          <h3>
+            {registrationType === "appointment"
+              ? "Appointment Details"
+              : "Visit Details"}
+          </h3>
+
+          <div className="pf-grid">
+
+            {registrationType === "visit" && (
+              <select
+                aria-label="Visit type"
+                value={visitType}
+                onChange={(e) => setVisitType(e.target.value)}
+              >
+                <option value="">Select Visit</option>
+                <option value="OPD">OPD</option>
+                <option value="IPD_Admission">
+                  IPD Admission
+                </option>
+              </select>
+            )}
+
+            {/* SPECIALTY */}
+            <select
+              aria-label="Specialty"
+              value={selectedSpecialty}
+              onChange={(e) =>
+                fetchDoctorsBySpecialty(e.target.value)
+              }
+            >
+              <option value="">
+                Select Specialty
+              </option>
+
+              {specialties.map((sp) => (
+                <option key={sp._id} value={sp._id}>
+                  {sp.name}
+                </option>
+              ))}
+            </select>
+
+            {/* DOCTOR */}
+            <select
+              aria-label="Doctor"
+              value={assignedDoctorId}
+              onChange={(e) =>
+                setAssignedDoctorId(e.target.value)
+              }
+            >
+              <option value="">
+                Select Doctor
+              </option>
+
+              {doctors.map((doc) => (
+                <option key={doc._id} value={doc._id}>
+                  {doc.userId?.name}
+                </option>
+              ))}
+            </select>
+
+            {registrationType === "appointment" && (
+              <>
+                <input
+                  type="date"
+                  aria-label="Appointment date"
+                  title="Appointment date"
+                  value={appointmentDate}
+                  onChange={(e) =>
+                    setAppointmentDate(e.target.value)
+                  }
+                />
+
+                <input
+                  type="time"
+                  aria-label="Appointment time"
+                  title="Appointment time"
+                  value={slotTime}
+                  onChange={(e) =>
+                    setSlotTime(e.target.value)
+                  }
+                />
+              </>
+            )}
+
+            {/* PAYMENT */}
+            {registrationType === "visit" &&
+              visitType === "OPD" && (
+                <>
+                  <input
+                    type="number"
+                    placeholder="Amount"
+                    aria-label="Payment amount"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                  />
+
+                  <label className="payment-checkbox">
+                    Paid
+                    <input
+                      type="checkbox"
+                      checked={isPaid}
+                      onChange={(e) => setIsPaid(e.target.checked)}
+                    />
+                  </label>
+                </>
+              )}
           </div>
 
-        ))
-      }
-
-    </div>
-  )
-}
-        {/* PATIENT */}
-        <input name="fullName" placeholder="Full Name" value={form.fullName} onChange={handleChange}  readOnly={!!selectedPatient} />
-        <input
-  type="date"
-  name="dob"
-  value={form.dob}
-  onChange={handleChange}
-    readOnly={!!selectedPatient}
-/>
-        <input name="age" placeholder="Age" value={form.age} onChange={handleChange}   readOnly={!!selectedPatient}/>
-
-        <select name="gender" value={form.gender} onChange={handleChange}   disabled={!!selectedPatient}>
-          <option value="">Gender</option>
-          <option>Male</option>
-          <option>Female</option>
-        </select>
-
-        <input name="address" placeholder="Address" value={form.address} onChange={handleChange} disabled={!!selectedPatient}/>
-        <input name="contactNumber" placeholder="Contact" value={form.contactNumber}  readOnly={!!selectedPatient} onChange={handleChange} />
-        <input name="aadhaarNumber" placeholder="Aadhaar" value={form.aadhaarNumber} onChange={handleChange} />
-
-       
-
-       <h3 className="registration-title">
-  Registration Type
-</h3>
-
-<div className="registration-type-container">
-  <label
-    className={`registration-card ${
-      registrationType === "visit" ? "active" : ""
-    }`}
-  >
-    <input
-      type="radio"
-      value="visit"
-      checked={registrationType === "visit"}
-      onChange={() => setRegistrationType("visit")}
-    />
-    <span>Visit Registration</span>
-  </label>
-
-  <label
-    className={`registration-card ${
-      registrationType === "appointment" ? "active" : ""
-    }`}
-  >
-    <input
-      type="radio"
-      value="appointment"
-      checked={registrationType === "appointment"}
-      onChange={() => setRegistrationType("appointment")}
-    />
-    <span>Appointment Booking</span>
-  </label>
-</div>
-{/* 
-       <h3>Registration Type</h3>
-
-<div style={{ marginBottom: "15px" }}>
-  <label style={{ marginRight: "20px" }}>
-    <input
-      type="radio"
-      value="visit"
-      checked={registrationType === "visit"}
-      onChange={() => setRegistrationType("visit")}
-    />
-    Visit Registration
-  </label>
-
-  <label>
-    <input
-      type="radio"
-      value="appointment"
-      checked={registrationType === "appointment"}
-      onChange={() => setRegistrationType("appointment")}
-    />
-    Appointment Booking
-  </label>
-</div> */}
-
-
-        {/* VISIT */}
-        {/* <h3>Visit Details</h3> */}
-
-        <h3>
-  {registrationType === "appointment"
-    ? "Appointment Details"
-    : "Visit Details"}
-</h3>
-{/* 
-<h3>
-  {submittedData.appointment
-    ? "Appointment Details"
-    : "Visit Details"}
-</h3> */}
-
-        {/* <select value={visitType} onChange={(e) => setVisitType(e.target.value)}>
-          <option value="">Select Visit</option>
-          <option value="OPD">OPD</option>
-          <option value="IPD_Admission">IPD Admission</option>
-        </select> */}
-
-
-{registrationType === "visit" && (
-  <select
-    value={visitType}
-    onChange={(e) => setVisitType(e.target.value)}
-  >
-    <option value="">Select Visit</option>
-    <option value="OPD">OPD</option>
-    <option value="IPD_Admission">
-      IPD Admission
-    </option>
-  </select>
-)}
-
-
-     {/* SPECIALTY */}
-
-<select
-  value={selectedSpecialty}
-  onChange={(e) =>
-    fetchDoctorsBySpecialty(e.target.value)
-  }
->
-  <option value="">
-    Select Specialty
-  </option>
-
-  {specialties.map((sp) => (
-    <option key={sp._id} value={sp._id}>
-      {sp.name}
-    </option>
-  ))}
-</select>
-
-{/* DOCTOR */}
-
-<select
-  value={assignedDoctorId}
-  onChange={(e) =>
-    setAssignedDoctorId(e.target.value)
-  }
->
-  <option value="">
-    Select Doctor
-  </option>
-
-  {doctors.map((doc) => (
-    <option key={doc._id} value={doc._id}>
-      {doc.userId?.name}
-    </option>
-  ))}
-</select>
-
-
-
-{registrationType === "appointment" && (
-  <>
-    <input
-      type="date"
-      value={appointmentDate}
-      onChange={(e) =>
-        setAppointmentDate(e.target.value)
-      }
-    />
-
-    <input
-      type="time"
-      value={slotTime}
-      onChange={(e) =>
-        setSlotTime(e.target.value)
-      }
-    />
-  </>
-)}
-
-        {/* PAYMENT */}
-        {/* {visitType === "OPD" && ( */}
-
-
-        
-
-        {registrationType === "visit" &&
- visitType === "OPD" && (
-          <>
-            <input
-              type="number"
-              placeholder="Amount"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-
-            <label>
-              Paid
-              <input
-                type="checkbox"
-                checked={isPaid}
-                onChange={(e) => setIsPaid(e.target.checked)}
-              />
-            </label>
-          </>
-        )}
-
-        {/* <button type="submit">Submit</button> */}
-
-<button type="submit" className="submit-btn">
-  Submit Registration
-</button>
-
+          <div className="button-group">
+            <button type="submit" className="submit-btn">
+              Submit Registration
+            </button>
+          </div>
+        </section>
 
       </form>
 
       {/* PRINT */}
-    {submittedData && (
-  <div>
+      {submittedData && (
+        <div className="pf-result">
 
-    {/* <button onClick={handlePrint}>
-      🖨️ Print Receipt
-    </button> */}
-
-
-<button
-  type="button"
-  className="print-btn"
-  onClick={handlePrint}
->
-  🖨 Print Receipt
-</button>
-
-
-    <div ref={printRef} style={{ display: "none" }}>
-
-      <div className="print-container">
-
-        {/* HEADER */}
-
-  <div
-  style={{
-    textAlign: "center",
-    borderBottom: "2px solid black",
-    marginBottom: "20px",
-    paddingBottom: "10px"
-  }}
->
-
-  <h1 style={{ margin: 0 }}>
-    Dr. M.I. Jamkhanawala Tibbia Medical College
-  </h1>
-
-  <p style={{ margin: "5px 0" }}>
-    Haji Abdul Razzak Kalsekar Tibbia Hospital
-  </p>
-
-  <p style={{ margin: "5px 0" }}>
-    Anjuman-I-Islam Complex, Versova, Mumbai
-  </p>
-
-  <p style={{ margin: "5px 0" }}>
-    Contact: +91 9876543210
-  </p>
-
-  <h2 style={{ marginTop: "10px" }}>
-    Patient Registration Receipt
-  </h2>
-
-</div>
-
-        {/* PATIENT DETAILS */}
-
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            marginBottom: "20px"
-          }}
-        >
-
-          <tbody>
-
-            <tr>
-              <td><b>Patient ID</b></td>
-              <td>{submittedData.patient.patientId}</td>
-
-              <td><b>Name</b></td>
-              <td>{submittedData.patient.fullName}</td>
-            </tr>
-
-            <tr>
-              <td><b>Gender</b></td>
-              <td>{submittedData.patient.gender}</td>
-
-              <td><b>Age</b></td>
-              <td>{submittedData.patient.age}</td>
-            </tr>
-
-            <tr>
-              <td><b>DOB</b></td>
-              <td>
-                {submittedData.patient.dob
-                  ? new Date(submittedData.patient.dob).toLocaleDateString()
-                  : "-"
-                }
-              </td>
-
-              <td><b>Contact</b></td>
-              <td>{submittedData.patient.contactNumber || "-"}</td>
-            </tr>
-
-            <tr>
-              <td><b>Email</b></td>
-              <td>{submittedData.patient.email || "-"}</td>
-
-              <td><b>Aadhaar</b></td>
-              <td>{submittedData.patient.aadhaarNumber || "-"}</td>
-            </tr>
-
-            <tr>
-              <td><b>Address</b></td>
-              <td colSpan="3">
-                {submittedData.patient.address}
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
-
-        {/* VISIT DETAILS */}
-
-        <h3>Visit Details</h3>
-
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            marginBottom: "20px"
-          }}
-        >
-          <tbody>
-{/* 
-            <tr>
-              <td><b>Visit Type</b></td> */}
-              {/* <td>{submittedData.visit.visitType}</td> */}
-              
-
-            {/* </tr> */}
-
-
-            <tr>
-  <td>
-    <b>
-      {submittedData.appointment
-        ? "Registration Type"
-        : "Visit Type"}
-    </b>
-  </td>
-
-  <td>
-    {submittedData.appointment
-      ? "Appointment"
-      : submittedData.visit?.visitType}
-  </td>
-</tr>
-
-    // 👇 YAHAN PASTE KARNA HAI
-
-
-{submittedData.appointment && (
-  <>
-    <tr>
-      <td><b>Appointment Date</b></td>
-      <td>
-        {new Date(
-          submittedData.appointment.appointmentDate
-        ).toLocaleDateString()}
-      </td>
-
-      <td><b>Time</b></td>
-      <td>
-        {submittedData.appointment.slotTime}
-      </td>
-    </tr>
-
-    <tr>
-      <td><b>Token Number</b></td>
-      <td>
-        {submittedData.appointment.tokenNumber}
-      </td>
-
-      <td><b>Status</b></td>
-      <td>
-        {submittedData.appointment.status}
-      </td>
-    </tr>
-  </>
-)}
-
-            {/* <tr>
-              <td><b>Payment Amount</b></td>
-              <td>
-                ₹ {submittedData.visit.payment?.amount || 0}
-              </td>
-
-              <td><b>Payment Status</b></td>
-              <td>
-                {submittedData.visit.payment?.isPaid
-                  ? "Paid"
-                  : "Pending"
-                }
-              </td>
-            </tr> */}
-
-            {submittedData.visit && (
-  <tr>
-    <td><b>Payment Amount</b></td>
-    <td>
-      ₹ {submittedData.visit?.payment?.amount || 0}
-    </td>
-
-    <td><b>Payment Status</b></td>
-    <td>
-      {submittedData.visit?.payment?.isPaid
-        ? "Paid"
-        : "Pending"}
-    </td>
-  </tr>
-)}
-
-            <tr>
-              <td><b>Visit Date</b></td>
-              <td colSpan="3">
-                {new Date().toLocaleString()}
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
-
-        {/* FOOTER */}
-
-        <div
-          style={{
-            marginTop: "50px",
-            display: "flex",
-            justifyContent: "space-between"
-          }}
-        >
-
-          <div>
-            Generated By Hospital System
+          <div className="button-group">
+            <button
+              type="button"
+              className="print-btn"
+              onClick={handlePrint}
+            >
+              🖨 Print Receipt
+            </button>
           </div>
 
-          <div>
-            Authorized Signature
+          <div ref={printRef} style={{ display: "none" }}>
+
+            <div className="print-container">
+
+              {/* HEADER */}
+
+              <div
+                style={{
+                  textAlign: "center",
+                  borderBottom: "2px solid black",
+                  marginBottom: "20px",
+                  paddingBottom: "10px"
+                }}
+              >
+
+                <h1 style={{ margin: 0 }}>
+                  Dr. M.I. Jamkhanawala Tibbia Medical College
+                </h1>
+
+                <p style={{ margin: "5px 0" }}>
+                  Haji Abdul Razzak Kalsekar Tibbia Hospital
+                </p>
+
+                <p style={{ margin: "5px 0" }}>
+                  Anjuman-I-Islam Complex, Versova, Mumbai
+                </p>
+
+                <p style={{ margin: "5px 0" }}>
+                  Contact: +91 9876543210
+                </p>
+
+                <h2 style={{ marginTop: "10px" }}>
+                  Patient Registration Receipt
+                </h2>
+
+              </div>
+
+              {/* PATIENT DETAILS */}
+
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  marginBottom: "20px"
+                }}
+              >
+
+                <tbody>
+
+                  <tr>
+                    <td><b>Patient ID</b></td>
+                    <td>{submittedData.patient.patientId}</td>
+
+                    <td><b>Name</b></td>
+                    <td>{submittedData.patient.fullName}</td>
+                  </tr>
+
+                  <tr>
+                    <td><b>Gender</b></td>
+                    <td>{submittedData.patient.gender}</td>
+
+                    <td><b>Age</b></td>
+                    <td>{submittedData.patient.age}</td>
+                  </tr>
+
+                  <tr>
+                    <td><b>DOB</b></td>
+                    <td>
+                      {submittedData.patient.dob
+                        ? new Date(submittedData.patient.dob).toLocaleDateString()
+                        : "-"
+                      }
+                    </td>
+
+                    <td><b>Contact</b></td>
+                    <td>{submittedData.patient.contactNumber || "-"}</td>
+                  </tr>
+
+                  <tr>
+                    <td><b>Email</b></td>
+                    <td>{submittedData.patient.email || "-"}</td>
+
+                    <td><b>Aadhaar</b></td>
+                    <td>{submittedData.patient.aadhaarNumber || "-"}</td>
+                  </tr>
+
+                  <tr>
+                    <td><b>Address</b></td>
+                    <td colSpan="3">
+                      {submittedData.patient.address}
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+
+              {/* VISIT DETAILS */}
+
+              <h3>Visit Details</h3>
+
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  marginBottom: "20px"
+                }}
+              >
+                <tbody>
+
+                  <tr>
+                    <td>
+                      <b>
+                        {submittedData.appointment
+                          ? "Registration Type"
+                          : "Visit Type"}
+                      </b>
+                    </td>
+
+                    {/* LAYOUT FIX: colSpan="3" so this row fills all 4 columns
+                        (it only had 2 cells, leaving a broken half-width row) */}
+                    <td colSpan="3">
+                      {submittedData.appointment
+                        ? "Appointment"
+                        : submittedData.visit?.visitType}
+                    </td>
+                  </tr>
+
+                  {submittedData.appointment && (
+                    <>
+                      <tr>
+                        <td><b>Appointment Date</b></td>
+                        <td>
+                          {new Date(
+                            submittedData.appointment.appointmentDate
+                          ).toLocaleDateString()}
+                        </td>
+
+                        <td><b>Time</b></td>
+                        <td>
+                          {submittedData.appointment.slotTime}
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td><b>Token Number</b></td>
+                        <td>
+                          {submittedData.appointment.tokenNumber}
+                        </td>
+
+                        <td><b>Status</b></td>
+                        <td>
+                          {submittedData.appointment.status}
+                        </td>
+                      </tr>
+                    </>
+                  )}
+
+                  {submittedData.visit && (
+                    <tr>
+                      <td><b>Payment Amount</b></td>
+                      <td>
+                        ₹ {submittedData.visit?.payment?.amount || 0}
+                      </td>
+
+                      <td><b>Payment Status</b></td>
+                      <td>
+                        {submittedData.visit?.payment?.isPaid
+                          ? "Paid"
+                          : "Pending"}
+                      </td>
+                    </tr>
+                  )}
+
+                  <tr>
+                    <td><b>Visit Date</b></td>
+                    <td colSpan="3">
+                      {new Date().toLocaleString()}
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+
+              {/* FOOTER */}
+
+              <div
+                style={{
+                  marginTop: "50px",
+                  display: "flex",
+                  justifyContent: "space-between"
+                }}
+              >
+
+                <div>
+                  Generated By Hospital System
+                </div>
+
+                <div>
+                  Authorized Signature
+                </div>
+
+              </div>
+
+            </div>
+
           </div>
 
         </div>
-
-      </div>
-
-    </div>
-
-  </div>
-)}
+      )}
       <ToastContainer />
     </div>
   );
 };
 
-export default PatientForm; 
+export default PatientForm;

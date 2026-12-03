@@ -1,0 +1,341 @@
+/* All classes use the "lv-" prefix so they never clash with the layout CSS.
+   Colours match the receptionist sidebar (rd- theme). */
+
+.lv-page,
+.lv-dialog-paper {
+  --lv-primary: #087f5b;
+  --lv-primary-dark: #064e3b;
+  --lv-primary-mid: #0f7a57;
+  --lv-primary-light: #e5f4ee;
+  --lv-bg: #f4f8f6;
+  --lv-text-dark: #243b36;
+  --lv-text-muted: #5f6f69;      /* darker for readable contrast */
+  --lv-border: #e7eeea;
+  --lv-control-border: #cfdcd6;
+  --lv-focus: #12a87a;
+  --lv-radius: 14px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.lv-page {
+  width: 100%;
+  min-width: 0; /* lets the page shrink inside a flex layout next to a sidebar */
+  -webkit-font-smoothing: antialiased;
+}
+
+.lv-page *,
+.lv-page *::before,
+.lv-page *::after,
+.lv-dialog-paper *,
+.lv-dialog-paper *::before,
+.lv-dialog-paper *::after {
+  box-sizing: border-box; /* the dialog is in a portal, so it needs its own rule */
+}
+
+/* ---------- Header ---------- */
+.lv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.lv-title {
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); /* fluid type */
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--lv-text-dark);
+  text-wrap: balance;
+}
+
+.lv-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--lv-text-muted);
+}
+
+.lv-count {
+  padding: 7px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--lv-primary-dark);
+  background: var(--lv-primary-light);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------- Search ---------- */
+.lv-search {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin: 0 0 18px;
+  padding: 11px 14px 11px 42px; /* room for the search icon */
+  font-family: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming on focus */
+  color: var(--lv-text-dark);
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23087f5b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='5.5'/%3E%3Cpath d='m12.5 12.5 3.5 3.5'/%3E%3C/svg%3E") no-repeat 14px center;
+  border: 1px solid var(--lv-control-border);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lv-search::placeholder {
+  color: #6f7f79;
+  opacity: 1;
+}
+
+.lv-search:focus {
+  outline: 2px solid transparent; /* still visible in forced-colours mode */
+  border-color: var(--lv-primary);
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.18);
+}
+
+/* ---------- Table card ---------- */
+.lv-page .lv-card.MuiPaper-root {
+  container: lv-card / inline-size; /* spacing responds to the card's real width */
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--lv-border);
+  border-radius: var(--lv-radius);
+  box-shadow: 0 1px 2px rgba(6, 78, 59, 0.05), 0 8px 24px rgba(6, 78, 59, 0.06);
+  overflow-x: auto;
+}
+
+.lv-table.MuiTable-root {
+  width: 100%;
+  table-layout: fixed; /* columns fit the card instead of forcing a scroll */
+}
+
+.lv-table .lv-th.MuiTableCell-root {
+  padding: 14px 18px;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--lv-primary-dark);
+  border-bottom: none;
+  white-space: nowrap;
+}
+
+.lv-table .lv-th-action.MuiTableCell-root {
+  width: 112px;
+  text-align: center;
+}
+
+.lv-table .lv-td.MuiTableCell-root {
+  padding: 14px 18px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--lv-text-dark);
+  border-bottom: 1px solid var(--lv-border);
+  overflow-wrap: anywhere;
+}
+
+.lv-table .lv-patient.MuiTableCell-root {
+  font-weight: 600;
+}
+
+.lv-table .lv-td-action.MuiTableCell-root {
+  text-align: center;
+}
+
+.lv-table .lv-row {
+  transition: background-color 0.18s ease;
+}
+
+.lv-table .lv-row:last-child .lv-td.MuiTableCell-root {
+  border-bottom: none;
+}
+
+.lv-table .lv-expand-btn.MuiIconButton-root {
+  width: 44px; /* comfortable touch target */
+  height: 44px;
+  color: var(--lv-primary);
+  background: var(--lv-primary-light);
+  border-radius: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+
+.lv-table .lv-expand-btn.MuiIconButton-root:active {
+  transform: scale(0.95);
+}
+
+.lv-table .lv-expand-btn.MuiIconButton-root:focus-visible {
+  outline: 3px solid var(--lv-focus);
+  outline-offset: 2px;
+}
+
+@container lv-card (max-width: 480px) {
+  .lv-table .lv-th.MuiTableCell-root,
+  .lv-table .lv-td.MuiTableCell-root {
+    padding: 12px 14px;
+  }
+
+  .lv-table .lv-th-action.MuiTableCell-root,
+  .lv-table .lv-td-action.MuiTableCell-root {
+    width: 84px;
+    padding-inline: 8px;
+  }
+}
+
+/* ---------- Empty state ---------- */
+.lv-empty-card {
+  margin: 0;
+  padding: 48px 18px;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--lv-text-muted);
+  background: #ffffff;
+  border: 1px dashed var(--lv-control-border);
+  border-radius: var(--lv-radius);
+}
+
+/* ---------- Dialog (rendered in a portal) ---------- */
+.lv-dialog-paper.MuiPaper-root {
+  width: calc(100% - 32px);      /* matches the 16px margin; MUI assumes 32px */
+  max-height: calc(100% - 32px);
+  margin: 16px;
+  border-radius: var(--lv-radius);
+  border: 1px solid var(--lv-border);
+  box-shadow: 0 24px 60px rgba(6, 40, 30, 0.22);
+}
+
+.lv-dialog-paper .lv-dialog-title.MuiDialogTitle-root {
+  padding: 18px 24px;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  background: var(--lv-primary-dark);
+}
+
+.lv-dialog-paper .lv-dialog-content.MuiDialogContent-root {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  align-content: start;
+  gap: 10px;
+  padding: 20px 24px;
+  border-top: none;
+  border-bottom: 1px solid var(--lv-border);
+  overscroll-behavior: contain; /* stops the page scrolling behind the dialog */
+}
+
+.lv-detail {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--lv-text-dark);
+  background: var(--lv-bg);
+  border: 1px solid var(--lv-border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* Patient and Captured By span the full row */
+.lv-detail:first-child,
+.lv-detail:last-child {
+  grid-column: 1 / -1;
+}
+
+.lv-detail strong {
+  display: block; /* label above value */
+  margin-bottom: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--lv-primary);
+}
+
+.lv-dialog-paper .lv-dialog-actions.MuiDialogActions-root {
+  padding: 14px 24px 18px;
+}
+
+.lv-dialog-paper .lv-btn-close.MuiButton-root {
+  min-height: 44px;
+  padding: 8px 26px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: none;
+  color: #ffffff;
+  background: var(--lv-primary-mid);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.lv-dialog-paper .lv-btn-close.MuiButton-root:focus-visible {
+  outline: 3px solid var(--lv-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Hover effects: only for devices that can hover ---------- */
+@media (hover: hover) {
+  .lv-search:hover:not(:focus) {
+    border-color: #9fbfb1;
+  }
+
+  .lv-table .lv-row:hover {
+    background: #f7fbf9;
+  }
+
+  .lv-table .lv-expand-btn.MuiIconButton-root:hover {
+    color: #ffffff;
+    background: var(--lv-primary-mid);
+  }
+
+  .lv-dialog-paper .lv-btn-close.MuiButton-root:hover {
+    background: var(--lv-primary-dark);
+    box-shadow: none;
+  }
+}
+
+/* ---------- Phone dialog: bottom sheet ---------- */
+@media (max-width: 599.98px) {
+  .lv-dialog-paper.MuiPaper-root {
+    align-self: flex-end;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100% - 24px);
+    margin: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .lv-dialog-paper .lv-dialog-content.MuiDialogContent-root {
+    padding: 14px 18px;
+  }
+
+  .lv-dialog-paper .lv-dialog-actions.MuiDialogActions-root {
+    padding: 14px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .lv-dialog-paper .lv-btn-close.MuiButton-root {
+    width: 100%;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lv-search,
+  .lv-table .lv-row,
+  .lv-table .lv-expand-btn.MuiIconButton-root {
+    transition: none;
+  }
+
+  .lv-table .lv-expand-btn.MuiIconButton-root:active {
+    transform: none;
+  }
+}

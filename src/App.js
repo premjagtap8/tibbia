@@ -1,4 +1,5 @@
 // App.js
+import Home from './components/Dashboard/Home.js';
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import AdminDashboard from './Admin/components/AdminDashboard';
@@ -388,7 +389,7 @@ element={<QueueManagement />}
  
 
 
-      <Route path="/" element={<Login />} />
+      <Route path="/" element={<Home />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
     

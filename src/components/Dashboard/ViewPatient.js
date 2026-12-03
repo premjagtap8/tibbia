@@ -32,6 +32,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "./ViewPatient.css";
 
 const ViewPatient = () => {
   const [patients, setPatients] = useState([]);
@@ -102,7 +103,7 @@ const handleSearch = () => {
 }
   const renderTableRow = (p, index) => (
     <React.Fragment key={p.patientId} >
-      <TableRow hover sx={{ p: 1, border: 1 }}>
+      <TableRow hover className="vp-row">
           <TableCell>{index + 1}</TableCell>
         <TableCell >{p.patientId}</TableCell>
         <TableCell>{p.fullName}</TableCell>
@@ -110,12 +111,21 @@ const handleSearch = () => {
         {!isMobile && <TableCell >{p.gender}</TableCell>}
         {!isMobile && <TableCell >{p.contactNumber}</TableCell>}
  <TableCell>
-  {p.status === "Discharged"
-    ? "Discharged"
-    : "Active"}
+  <span
+    className={`vp-status ${
+      p.status === "Discharged" ? "vp-status-discharged" : "vp-status-active"
+    }`}
+  >
+    {p.status === "Discharged"
+      ? "Discharged"
+      : "Active"}
+  </span>
 </TableCell>
         <TableCell >
-        <IconButton onClick={() => {
+        <IconButton
+          className="vp-more-btn"
+          aria-label="View patient details"
+          onClick={() => {
   setSelectedPatient(p);
   setDialogOpen(true);
 }}>
@@ -124,10 +134,12 @@ const handleSearch = () => {
 
         </TableCell>
       </TableRow>
-      <TableRow sx={{ p: 1, border: 1 }}>
-        <TableCell colSpan={isMobile ? 4 : 7} sx={{ p: 0, border: 1 }}>
+      <TableRow className="vp-detail-row">
+        {/* colSpan fixed to match the real column count:
+            desktop/tablet = 8 columns, mobile = 5 columns */}
+        <TableCell colSpan={isMobile ? 5 : 8}>
           <Collapse in={openRow === index} timeout="auto" unmountOnExit>
-            <Box sx={{ p: 1, bgcolor: "black" , border: 1 }}>
+            <Box className="vp-expand">
               <Typography><strong>Email:</strong> {p.email}</Typography>
               <Typography><strong>Address:</strong> {p.address}</Typography>
               <Typography mt={1}><strong>Relatives:</strong></Typography>
@@ -154,39 +166,46 @@ const rowsToRender = filteredPatient && filteredPatient.length > 0 ? filteredPat
 
 
   return (
-    <Container maxWidth="lg" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom>
-        Patient Records
-      </Typography>
+    <Container maxWidth="lg" disableGutters className="vp-page">
+      <div className="vp-header">
+        <Typography variant="h4" component="h1" className="vp-title">
+          Patient Records
+        </Typography>
+        <Typography className="vp-subtitle">
+          Search a patient by ID, name or Aadhaar number.
+        </Typography>
+      </div>
 
-      <TextField
-        label="Search by Patient ID, Name or Aadhaar"
-        variant="outlined"
-        fullWidth
-        value={searchId}
-        onChange={(e) => setSearchId(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-        InputProps={{
-          endAdornment: (
-            <InputAdornment position="end">
-              <IconButton onClick={handleSearch}>
-                <SearchIcon />
-              </IconButton>
-            </InputAdornment>
-          ),
-        }}
-        sx={{ mb: 3 }}
-      />
+      <div className="vp-card vp-search-card">
+        <TextField
+          className="vp-search"
+          label="Search by Patient ID, Name or Aadhaar"
+          variant="outlined"
+          fullWidth
+          value={searchId}
+          onChange={(e) => setSearchId(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton onClick={handleSearch} aria-label="Search">
+                  <SearchIcon />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
 
       {loading ? (
         <Box display="flex" justifyContent="center" my={5}>
           <CircularProgress />
         </Box>
       ) : (
-        <TableContainer component={Paper} >
-          <Table size={isMobile ? "small" : "medium" }>
+        <TableContainer component={Paper} className="vp-card vp-table-wrap">
+          <Table size={isMobile ? "small" : "medium" } className="vp-table">
           <TableHead>
-  <TableRow sx={{ p: 0, border: 1 }}>
+  <TableRow>
     <TableCell>Sr. No.</TableCell>
     <TableCell>Patient ID</TableCell>
     
@@ -207,8 +226,14 @@ const rowsToRender = filteredPatient && filteredPatient.length > 0 ? filteredPat
       )}
 
       <ToastContainer position="top-right" autoClose={3000} />
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm">
-  <DialogTitle>Patient Details</DialogTitle>
+      <Dialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{ className: "vp-dialog" }}
+      >
+  <DialogTitle className="vp-dialog-title">Patient Details</DialogTitle>
   <DialogContent dividers>
     {selectedPatient && (
       <>
@@ -220,7 +245,7 @@ const rowsToRender = filteredPatient && filteredPatient.length > 0 ? filteredPat
        <Typography><strong>Aadhaar Number:</strong> {selectedPatient.aadhaarNumber}</Typography>
 
         <Typography><strong>Address:</strong> {selectedPatient.address}</Typography>
- <Typography mt={2}>
+ <Typography mt={2} className="vp-section-title">
   <strong>Visit History:</strong>
 </Typography>
 
@@ -230,12 +255,7 @@ const rowsToRender = filteredPatient && filteredPatient.length > 0 ? filteredPat
 
     <Box
       key={visit._id}
-      sx={{
-        border: "1px solid #ccc",
-        borderRadius: "8px",
-        padding: "10px",
-        marginTop: "10px"
-      }}
+      className="vp-visit-card"
     >
 
       <Typography>
@@ -286,7 +306,7 @@ const rowsToRender = filteredPatient && filteredPatient.length > 0 ? filteredPat
 ) : (
   <Typography>No visit found</Typography>
 )}
-        <Typography mt={2}><strong>Relatives:</strong></Typography>
+        <Typography mt={2} className="vp-section-title"><strong>Relatives:</strong></Typography>
         {selectedPatient.relatives?.length ? (
           <ul>
             {selectedPatient.relatives.map((r, i) => (
@@ -302,7 +322,7 @@ const rowsToRender = filteredPatient && filteredPatient.length > 0 ? filteredPat
     )}
   </DialogContent>
   <DialogActions>
-    <Button onClick={() => setDialogOpen(false)} color="primary">
+    <Button onClick={() => setDialogOpen(false)} color="primary" className="vp-close-btn">
       Close
     </Button>
   </DialogActions>

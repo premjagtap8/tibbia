@@ -1,6 +1,3 @@
-
-
-
 import React, { useEffect, useState, useRef } from 'react';
 
 import axios from 'axios';
@@ -8,17 +5,9 @@ import { toast } from 'react-toastify';
 import { useLocation } from 'react-router-dom';
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-const CreateBillForm = () => {
-    const thStyle = {
-    border: '1px solid #ddd',
-    padding: '10px',
-    textAlign: 'left'
-  };
+import './CreateBillForm.css';
 
-  const tdStyle = {
-    border: '1px solid #ddd',
-    padding: '10px'
-  };
+const CreateBillForm = () => {
 
   const styles = `
 .print-only{
@@ -787,6 +776,25 @@ const selectedVisit = visits.find(
 );
   const printContents = printRef.current.innerHTML;
 
+  // Copy this page's "cb-" styles into the print window,
+  // because the print window does not load CreateBillForm.css
+  let componentCss = '';
+  try {
+    Array.from(document.styleSheets).forEach(sheet => {
+      try {
+        Array.from(sheet.cssRules || []).forEach(rule => {
+          if (rule.cssText && rule.cssText.includes('.cb-')) {
+            componentCss += rule.cssText + '\n';
+          }
+        });
+      } catch (e) {
+        // cross-origin stylesheet, skip
+      }
+    });
+  } catch (e) {
+    // ignore
+  }
+
   const win = window.open('', '', 'width=1200,height=800');
 
   win.document.write(`
@@ -853,6 +861,10 @@ const selectedVisit = visits.find(
           }
         </style>
 
+        <style>
+          ${componentCss}
+        </style>
+
       </head>
 
       <body>
@@ -889,40 +901,29 @@ const selectedVisit = visits.find(
 };
 
  return (
-    <div style={{ maxWidth: '1000px', margin: '2rem auto', padding: '2rem', fontFamily: 'Arial, sans-serif', background: '#fafafa', borderRadius: '10px', boxShadow: '0 0 8px rgba(0,0,0,0.1)' }}>
-    <div ref={printRef} style={{ maxWidth: '1000px', margin: '2rem auto', padding: '2rem', fontFamily: 'Arial, sans-serif', background: '#fafafa', borderRadius: '10px', boxShadow: '0 0 8px rgba(0,0,0,0.1)' }}>
+    <div className="cb-page">
+    <div ref={printRef} className="cb-sheet">
      {billData?.billId && (
-  <div
-    style={{
-      background: "#e3f2fd",
-      padding: "12px",
-      borderRadius: "8px",
-      marginBottom: "1rem",
-      fontWeight: "bold",
-      color: "#1976d2",
-      fontSize: "18px",
-      textAlign: "center"
-    }}
-  >
+  <div className="cb-bill-id">
     Bill ID: {billData.billId}
   </div>
 )}
 
      <style>{styles}</style>
-      <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>Create Patient Bill</h2>
+      <h2 className="cb-title">Create Patient Bill</h2>
       <form onSubmit={handleSubmit}>
         {/* Patient Select */}
 {/* Patient Select */}
-<div style={{ marginBottom: '1.2rem' }}>
-  <label style={{ display: 'block', marginBottom: '5px' }}>Patient</label>
+<div className="cb-field">
+  <label className="cb-label" htmlFor="cb-patient">Patient</label>
 
   {/* On screen */}
   <select
-    className="screen-only"
+    id="cb-patient"
+    className="screen-only cb-control"
     value={patientId}
     onChange={e => setPatientId(e.target.value)}
     required
-    style={{ width: '100%', padding: '8px' }}
   >
     <option value="">-- Select Patient --</option>
     {patients.map(p => (
@@ -939,7 +940,7 @@ const selectedVisit = visits.find(
   </select>
 
   {/* For print */}
-  <p className="print-only">
+  <p className="print-only cb-print-text">
     {patients.find(p => p._id === patientId)?.fullName || 'N/A'}
   </p>
 </div>
@@ -947,20 +948,15 @@ const selectedVisit = visits.find(
 
 
 {/* OPD VISIT SELECT */}
-<div style={{ marginBottom: '1rem' }}>
-  <label>Select OPD Visit</label>
+<div className="cb-field">
+  <label className="cb-label" htmlFor="cb-visit">Select OPD Visit</label>
 
   <select
-    className="screen-only"
+    id="cb-visit"
+    className="screen-only cb-control"
     value={visitId}
     onChange={(e) => {
       setVisitId(e.target.value);
-    }}
-    style={{
-      width: '100%',
-      padding: '10px',
-      borderRadius: '6px',
-      border: '1px solid #ccc'
     }}
   >
     <option value="">-- Select OPD Visit --</option>
@@ -976,7 +972,7 @@ const selectedVisit = visits.find(
   </select>
 
   {/* PRINT VIEW (IMPORTANT FIX) */}
-  <p className="print-only" style={{ marginTop: '5px' }}>
+  <p className="print-only cb-print-text">
     {visits.find(v => v._id === visitId)
       ? `Dr. ${visits.find(v => v._id === visitId)?.assignedDoctorId?.userId?.name || "N/A"} | ${
           visits.find(v => v._id === visitId)?.visitDate
@@ -990,11 +986,12 @@ const selectedVisit = visits.find(
 
       {/* Admission Select */}
 {admissions.length > 0 && (
-  <div style={{ marginBottom: '1.2rem' }}>
-    <label style={{ display: 'block', marginBottom: '5px' }}>Admission</label>
+  <div className="cb-field">
+    <label className="cb-label" htmlFor="cb-admission">Admission</label>
 
     <select
-      className="screen-only"
+      id="cb-admission"
+      className="screen-only cb-control"
       value={ipdAdmissionId}
       onChange={e => {
         setIpdAdmissionId(e.target.value);
@@ -1002,7 +999,6 @@ const selectedVisit = visits.find(
          setVisitId(adm?.visitId?._id || '');
       }}
       required
-      style={{ width: '100%', padding: '8px' }}
     >
       <option value="">-- Select Admission --</option>
       {admissions.map(a => (
@@ -1012,7 +1008,7 @@ const selectedVisit = visits.find(
       ))}
     </select>
 
-    <p className="screen-only">
+    <p className="print-only cb-print-text">
       {admissions.find(a => a._id === ipdAdmissionId)?.wardId?.name || 'N/A'} 
       (Bed {admissions.find(a => a._id === ipdAdmissionId)?.bedNumber || 'N/A'})
     </p>
@@ -1023,15 +1019,7 @@ const selectedVisit = visits.find(
         {/* Doctor + Room + OPD Details */}
 
 {(ipdAdmissionId || visitId) && (
-  <div
-    style={{
-      background: '#f2f2f2',
-      padding: '10px 15px',
-      borderRadius: '6px',
-      marginBottom: '1rem',
-      lineHeight: '1.6'
-    }}
-  >
+  <div className="cb-strip">
     {(() => {
 
       const adm = admissions.find(
@@ -1073,35 +1061,15 @@ const selectedVisit = visits.find(
   );
 
   return (
-    <div
-      style={{
-        background: "#ffffff",
-        border: "1px solid #dcdcdc",
-        borderRadius: "10px",
-        padding: "18px",
-        marginBottom: "1.5rem",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.06)"
-      }}
-    >
+    <div className="cb-panel">
 
-      <h3
-        style={{
-          marginBottom: "1rem",
-          color: "#1976d2"
-        }}
-      >
+      <h3 className="cb-panel-title">
         Patient Summary
       </h3>
 
       {/* BASIC INFO */}
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))",
-          gap: "12px"
-        }}
-      >
+      <div className="cb-grid">
 
         <div>
           <strong>Patient Name:</strong><br />
@@ -1111,13 +1079,11 @@ const selectedVisit = visits.find(
         <div>
           <strong>Patient Type:</strong><br />
           <span
-            style={{
-              color:
-                patient?.patientType === "IPD"
-                  ? "red"
-                  : "green",
-              fontWeight: "bold"
-            }}
+            className={
+              patient?.patientType === "IPD"
+                ? "cb-tag-ipd"
+                : "cb-tag-opd"
+            }
           >
             {patient?.patientType || "N/A"}
           </span>
@@ -1135,23 +1101,17 @@ const selectedVisit = visits.find(
 
       </div>
 
-      <hr style={{ margin: "1rem 0" }} />
+      <hr className="cb-divider" />
 
       {/* OPD DETAILS */}
 
       {visit && (
         <>
-          <h4 style={{ color: "#2e7d32" }}>
+          <h4 className="cb-subtitle cb-subtitle-opd">
             OPD Visit Details
           </h4>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))",
-              gap: "12px"
-            }}
-          >
+          <div className="cb-grid">
 
             <div>
           
@@ -1177,10 +1137,7 @@ const selectedVisit = visits.find(
 
 
   <span
-    style={{
-      color: visit.payment?.isPaid ? "green" : "red",
-      fontWeight: "bold"
-    }}
+    className={visit.payment?.isPaid ? "cb-paid" : "cb-unpaid"}
   >
     {visit.payment?.isPaid
       ? `Paid ₹${visit.payment?.paidAmount || visit.payment?.amount || 0}`
@@ -1202,7 +1159,7 @@ const selectedVisit = visits.find(
 
           </div>
 
-          <hr style={{ margin: "1rem 0" }} />
+          <hr className="cb-divider" />
         </>
       )}
 
@@ -1210,17 +1167,11 @@ const selectedVisit = visits.find(
 
       {adm && (
         <>
-          <h4 style={{ color: "#c62828" }}>
+          <h4 className="cb-subtitle cb-subtitle-ipd">
             IPD Admission Details
           </h4>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))",
-              gap: "12px"
-            }}
-          >
+          <div className="cb-grid">
 
             <div>
               <strong>Admitting Doctor:</strong><br />
@@ -1283,7 +1234,7 @@ const selectedVisit = visits.find(
 
           </div>
 
-          <hr style={{ margin: "1rem 0" }} />
+          <hr className="cb-divider" />
         </>
       )}
 
@@ -1291,19 +1242,14 @@ const selectedVisit = visits.find(
 
       {sonographyRecords.length > 0 && (
         <>
-          <h4 style={{ color: "#1565c0" }}>
+          <h4 className="cb-subtitle cb-subtitle-sono">
             Sonography Status
           </h4>
 
           {sonographyRecords.map((s, i) => (
             <div
               key={i}
-              style={{
-                background: "#f5f5f5",
-                padding: "10px",
-                borderRadius: "6px",
-                marginBottom: "10px"
-              }}
+              className="cb-record"
             >
               <p>
                 <strong>Scan:</strong>{" "}
@@ -1320,13 +1266,11 @@ const selectedVisit = visits.find(
                 <strong>Payment:</strong>{" "}
 
                 <span
-                  style={{
-                    color:
-                      s.paymentStatus === "Paid"
-                        ? "green"
-                        : "red",
-                    fontWeight: "bold"
-                  }}
+                  className={
+                    s.paymentStatus === "Paid"
+                      ? "cb-paid"
+                      : "cb-unpaid"
+                  }
                 >
                   {s.paymentStatus || "Unpaid"}
                 </span>
@@ -1339,7 +1283,7 @@ const selectedVisit = visits.find(
             </div>
           ))}
 
-          <hr style={{ margin: "1rem 0" }} />
+          <hr className="cb-divider" />
         </>
       )}
 
@@ -1356,28 +1300,15 @@ const selectedVisit = visits.find(
 {/* CONSULTATION REPORT */}
 
 {consultations.length > 0 && (
-  <div
-    style={{
-      background: "#fff",
-      padding: "15px",
-      borderRadius: "8px",
-      marginBottom: "1rem",
-      border: "1px solid #ddd"
-    }}
-  >
-    <h3 style={{ color: "#1976d2" }}>
+  <div className="cb-panel">
+    <h3 className="cb-panel-title">
       OPD Consultation Report
     </h3>
 
     {consultations.map((c) => (
       <div
         key={c._id}
-        style={{
-          marginBottom: "1rem",
-          padding: "10px",
-          background: "#f9f9f9",
-          borderRadius: "6px"
-        }}
+        className="cb-record"
       >
         <p>
           <strong>Chief Complaint:</strong>{" "}
@@ -1417,10 +1348,10 @@ const selectedVisit = visits.find(
 
         {/* Daily Reports */}
         {dailyReports.length > 0 && (
-          <div style={{ background: '#e0f7fa', padding: '10px 15px', borderRadius: '6px', marginBottom: '1rem' }}>
-            <h4 style={{ marginBottom: '10px' }}>Latest Progress Report</h4>
+          <div className="cb-panel cb-panel-soft">
+            <h4 className="cb-panel-title">Latest Progress Report</h4>
             <p><strong>Date:</strong> {new Date(dailyReports[0].reportDateTime).toLocaleString()}</p>
-            <ul style={{ paddingLeft: '20px' }}>
+            <ul className="cb-list">
               <li>Temperature: {dailyReports[0].vitals?.temperature || 'N/A'}</li>
               <li>Pulse: {dailyReports[0].vitals?.pulse || 'N/A'}</li>
               <li>BP: {dailyReports[0].vitals?.bp || 'N/A'}</li>
@@ -1430,22 +1361,22 @@ const selectedVisit = visits.find(
         )}
 
         {ipdAdmissionId && dailyReports.length === 0 && (
-          <div   className="screen-only" style={{ background: '#fff3cd', padding: '10px 15px', borderRadius: '6px', marginBottom: '1rem' }}>
+          <div className="screen-only cb-warning">
             No progress reports found for this admission.
           </div>
         )}
 
         {/* Anesthesia Records */}
         {anesthesiaRecords.length > 0 && (
-          <div style={{ background: '#e8f5e9', padding: '10px 15px', borderRadius: '6px', marginBottom: '1rem' }}>
-            <h4 style={{ marginBottom: '10px' }}>Anesthesia Records</h4>
+          <div className="cb-panel cb-panel-soft">
+            <h4 className="cb-panel-title">Anesthesia Records</h4>
             {anesthesiaRecords.map((rec, i) => (
-              <div key={i} style={{ marginBottom: '0.5rem' }}>
+              <div key={i} className="cb-entry">
                 <p><strong>Procedure:</strong> {rec.procedureName || 'N/A'}</p>
                 <p><strong>Anesthetist:</strong> {rec.anestheticId?.userId?.name || 'N/A'}</p>
                 <p><strong>Anesthesia:</strong> {rec.anesthesiaName} ({rec.anesthesiaType})</p>
                 <p><strong>Medicines Used:</strong> {rec.medicinesUsedText || 'N/A'}</p>
-                <hr />
+                <hr className="cb-divider" />
               </div>
             ))}
           </div>
@@ -1457,11 +1388,11 @@ const selectedVisit = visits.find(
 
         {/* ✅ Sonography Records (NEW - SAME STYLE) */}
 {sonographyRecords.length > 0 && (
-  <div style={{ background: '#e3f2fd', padding: '10px 15px', borderRadius: '6px', marginBottom: '1rem' }}>
-    <h4 style={{ marginBottom: '10px' }}>Sonography Records</h4>
+  <div className="cb-panel cb-panel-soft">
+    <h4 className="cb-panel-title">Sonography Records</h4>
 
     {sonographyRecords.map((rec, i) => (
-      <div key={i} style={{ marginBottom: '0.5rem' }}>
+      <div key={i} className="cb-entry">
         <p><strong>Scan Type:</strong> {rec.scanType || 'N/A'}</p>
         <p><strong>Status:</strong> {rec.status || 'N/A'}</p>
         <p><strong>Cost:</strong> ₹{rec.cost || 0}</p>
@@ -1484,28 +1415,28 @@ const selectedVisit = visits.find(
             ? new Date(rec.performedDate).toLocaleString()
             : 'N/A'}
         </p>
-        <hr />
+        <hr className="cb-divider" />
       </div>
     ))}
   </div>
 )}
 
       {/* Billing Items */}
-<h3 style={{ marginTop: '2rem' }}>Billing Items</h3>
+<h3 className="cb-section-title">Billing Items</h3>
 {items.map((item, index) => (
-  <div key={index} style={{ border: '1px solid #ccc', padding: '1rem', marginBottom: '1.5rem', borderRadius: '6px', background: '#fff' }}>
+  <div key={index} className="cb-item">
     
     {/* Type Select */}
-  <div style={{ marginBottom: '0.8rem' }}>
-  <label>Type</label>
+  <div className="cb-item-field">
+  <label className="cb-label" htmlFor={`cb-type-${index}`}>Type</label>
 
   {/* Screen dropdown (only visible on screen) */}
   <select
-    className="screen-only"
+    id={`cb-type-${index}`}
+    className="screen-only cb-control"
     value={item.item_type}
     onChange={e => handleChange(index, 'item_type', e.target.value)}
     required
-    style={{ width: '100%', padding: '8px' }}
   >
     <option value="">Select Type</option>
     <option value="ProcedureSchedule">Procedure Schedule</option>
@@ -1517,7 +1448,7 @@ const selectedVisit = visits.find(
   </select>
 
   {/* Print-only fallback (shows selected value in PDF/print) */}
-  <p className="print-only">
+  <p className="print-only cb-print-text">
     {item.item_type || "N/A"}
   </p>
 </div>
@@ -1528,17 +1459,16 @@ const selectedVisit = visits.find(
 
     {/* Manual Items */}
  {item.item_type === 'Manual' && (
-  <div style={{ marginBottom: '0.8rem' }}>
-    <label>Select Item</label>
+  <div className="cb-item-field">
+    <label className="cb-label">Select Item</label>
     {manualItems.length > 0 ? (
       <>
         {/* Screen view */}
         <select
-          className="screen-only"
+          className="screen-only cb-control"
           value={item.item_source_id}
           onChange={e => handleChange(index, 'item_source_id', e.target.value)}
           required
-          style={{ width: '100%', padding: '8px' }}
         >
           <option value="">Select Manual Item</option>
           {manualItems.map(mi => (
@@ -1549,30 +1479,29 @@ const selectedVisit = visits.find(
         </select>
 
         {/* Print view */}
-        <p className="print-only">
+        <p className="print-only cb-print-text">
           {manualItems.find(mi => mi._id === item.item_source_id)?.itemName || 'N/A'} – ₹
           {manualItems.find(mi => mi._id === item.item_source_id)?.defaultPrice || '0'}
         </p>
       </>
     ) : (
-      <p style={{ color: "red" }}>⚠ No manual charge items available</p>
+      <p className="cb-error-text">⚠ No manual charge items available</p>
     )}
   </div>
 )}
  {/* Sonography Records */}
 {item.item_type === 'Sonography' && (
-  <div style={{ marginBottom: '0.8rem' }}>
-    <label>Select Sonography</label>
+  <div className="cb-item-field">
+    <label className="cb-label">Select Sonography</label>
 
     {sonographyRecords.length > 0 ? (
       <select
-        className="screen-only"
+        className="screen-only cb-control"
         value={item.item_source_id}
         onChange={e =>
           handleChange(index, 'item_source_id', e.target.value)
         }
         required
-        style={{ width: '100%', padding: '8px' }}
       >
         <option value="">Select Sonography</option>
 
@@ -1593,7 +1522,7 @@ const selectedVisit = visits.find(
         ))} */}
       </select>
     ) : (
-      <p style={{ color: "red" }}>
+      <p className="cb-error-text">
         ⚠ No sonography records found
       </p>
     )}
@@ -1610,15 +1539,7 @@ const selectedVisit = visits.find(
   if (!selectedSono) return null;
 
   return (
-    <div
-      style={{
-        background: '#f5f5f5',
-        padding: '10px',
-        borderRadius: '6px',
-        marginBottom: '1rem',
-        lineHeight: '1.7'
-      }}
-    >
+    <div className="cb-detail">
       <p>
         <strong>👤 Patient:</strong>{" "}
         {selectedSono.patientId?.fullName || 'N/A'}
@@ -1661,15 +1582,14 @@ const selectedVisit = visits.find(
 })()}
 
     {item.item_type === 'ProcedureSchedule' && (
-      <div style={{ marginBottom: '0.8rem' }}>
-        <label>Select Procedure</label>
+      <div className="cb-item-field">
+        <label className="cb-label">Select Procedure</label>
         {schedules.length > 0 ? (
           <select
-            className="screen-only"
+            className="screen-only cb-control"
             value={item.item_source_id}
             onChange={e => handleChange(index, 'item_source_id', e.target.value)}
             required
-            style={{ width: '100%', padding: '8px' }}
           >
             <option value="">Select Procedure</option>
             {schedules.map(s => (
@@ -1679,7 +1599,7 @@ const selectedVisit = visits.find(
             ))}
           </select>
         ) : (
-          <p style={{ color: "red" }}>⚠ No procedures available for billing</p>
+          <p className="cb-error-text">⚠ No procedures available for billing</p>
         )}
       </div>
     )}
@@ -1687,63 +1607,68 @@ const selectedVisit = visits.find(
     {/* Open Charge */}
     {item.item_type === 'Open' && (
       <>
-        <input
-          type="text"
-          placeholder="Description"
-          value={item.description}
-          onChange={e => handleChange(index, 'description', e.target.value)}
-          required
-          style={{ width: '100%', padding: '8px', marginBottom: '0.8rem' }}
-        />
-        <input
-          type="number"
-          placeholder="Unit Price"
-          value={item.unit_price}
-          onChange={e => handleChange(index, 'unit_price', e.target.value)}
-          required
-          style={{ width: '100%', padding: '8px', marginBottom: '0.8rem' }}
-        />
+        <div className="cb-item-field">
+          <label className="cb-label" htmlFor={`cb-desc-${index}`}>Description</label>
+          <input
+            id={`cb-desc-${index}`}
+            type="text"
+            className="cb-control"
+            placeholder="Description"
+            value={item.description}
+            onChange={e => handleChange(index, 'description', e.target.value)}
+            required
+          />
+        </div>
+        <div className="cb-item-field">
+          <label className="cb-label" htmlFor={`cb-price-${index}`}>Unit Price</label>
+          <input
+            id={`cb-price-${index}`}
+            type="number"
+            className="cb-control"
+            placeholder="Unit Price"
+            value={item.unit_price}
+            onChange={e => handleChange(index, 'unit_price', e.target.value)}
+            required
+          />
+        </div>
       </>
     )}
 
     {/* Quantity */}
-    <input
-      type="number"
-      placeholder="Quantity"
-      value={item.quantity}
-      onChange={e => handleChange(index, 'quantity', e.target.value)}
-      required
-      style={{ width: '100%', padding: '8px', marginBottom: '0.8rem' }}
-    />
+    <div className="cb-item-field">
+      <label className="cb-label" htmlFor={`cb-qty-${index}`}>Quantity</label>
+      <input
+        id={`cb-qty-${index}`}
+        type="number"
+        className="cb-control"
+        placeholder="Quantity"
+        value={item.quantity}
+        onChange={e => handleChange(index, 'quantity', e.target.value)}
+        required
+      />
+    </div>
 
     <button
       type="button"
+      className="screen-only cb-btn cb-btn-danger"
       onClick={() => removeItem(index)}
-      style={{ padding: '6px 12px', background: '#ff6961', color: '#fff', border: 'none', borderRadius: '4px' }}
     >
       Remove
     </button>
   </div>
 ))}
 {/* ================= BILL SUMMARY TABLE ================= */}
-<h3 style={{ marginTop: '2rem' }}>Bill Summary</h3>
+<h3 className="cb-section-title">Bill Summary</h3>
 
-<table
-  style={{
-    width: '100%',
-    borderCollapse: 'collapse',
-    marginTop: '1rem',
-    background: '#fff',
-    border: '1px solid #ddd'
-  }}
->
+<div className="cb-table-wrap">
+<table className="cb-table">
   <thead>
-    <tr style={{ background: '#f2f2f2' }}>
-      <th style={thStyle}>#</th>
-      <th style={thStyle}>Item</th>
-      <th style={thStyle}>Qty</th>
-      <th style={thStyle}>Rate</th>
-      <th style={thStyle}>Amount</th>
+    <tr>
+      <th className="cb-th">#</th>
+      <th className="cb-th">Item</th>
+      <th className="cb-th">Qty</th>
+      <th className="cb-th">Rate</th>
+      <th className="cb-th">Amount</th>
     </tr>
   </thead>
 
@@ -1780,16 +1705,17 @@ const selectedVisit = visits.find(
 
       return (
         <tr key={i}>
-          <td style={tdStyle}>{i + 1}</td>
-          <td style={tdStyle}>{name}</td>
-          <td style={tdStyle}>{qty}</td>
-          <td style={tdStyle}>₹{rate}</td>
-          <td style={tdStyle}>₹{amount}</td>
+          <td className="cb-td">{i + 1}</td>
+          <td className="cb-td">{name}</td>
+          <td className="cb-td">{qty}</td>
+          <td className="cb-td">₹{rate}</td>
+          <td className="cb-td">₹{amount}</td>
         </tr>
       );
     })}
   </tbody>
 </table>
+</div>
 
 {/* ================= TOTAL CALCULATION ================= */}
 {(() => {
@@ -1824,90 +1750,57 @@ const selectedVisit = visits.find(
   const balance = total - paidAmount;
 
   return (
-    <div style={{ marginTop: '1rem', padding: '1rem', background: '#fafafa' }}>
+    <div className="cb-totals">
       <p><b>Total Amount:</b> ₹{total}</p>
 
       <p><b>Paid Amount:</b> ₹{paidAmount}</p>
 
-      <p style={{ color: balance > 0 ? 'red' : 'green' }}>
+      <p className={balance > 0 ? 'cb-due' : 'cb-clear'}>
         <b>Balance Due:</b> ₹{balance}
       </p>
     </div>
   );
 })()}
 
-        <button type="button" onClick={addItem} style={{ padding: '10px 15px', background: '#007bff', color: '#fff', border: 'none', borderRadius: '6px', marginRight: '10px' }}>
+        <button type="button" onClick={addItem} className="screen-only cb-btn cb-btn-secondary">
           + Add Item
         </button>
            {/* ================= PAYMENT SECTION ================= */}
 
-<div
-  style={{
-    marginTop: '1.5rem',
-    padding: '1rem',
-    background: '#f8f9fa',
-    borderRadius: '10px',
-    border: '1px solid #ddd'
-  }}
->
-  <h3
-    style={{
-      marginBottom: '1rem',
-      color: '#1976d2'
-    }}
-  >
+<div className="cb-payment">
+  <h3 className="cb-panel-title">
     Payment Details
   </h3>
 
   {/* Amount */}
-  <div style={{ marginBottom: '1rem' }}>
-    <label
-      style={{
-        display: 'block',
-        marginBottom: '6px',
-        fontWeight: 'bold'
-      }}
-    >
+  <div className="cb-field">
+    <label className="cb-label" htmlFor="cb-amount">
       Amount
     </label>
 
     <input
+      id="cb-amount"
+      className="cb-control"
       type="number"
       name="amount"
       value={paymentForm.amount}
       onChange={handlePaymentChange}
       placeholder="Enter amount"
-      style={{
-        width: '100%',
-        padding: '10px',
-        borderRadius: '6px',
-        border: '1px solid #ccc'
-      }}
     />
   </div>
 
   {/* Payment Method */}
-  <div style={{ marginBottom: '1rem' }}>
-    <label
-      style={{
-        display: 'block',
-        marginBottom: '6px',
-        fontWeight: 'bold'
-      }}
-    >
+  <div className="screen-only cb-field">
+    <label className="cb-label" htmlFor="cb-method">
       Payment Method
     </label>
 
     <select
+      id="cb-method"
+      className="cb-control"
       name="method"
       value={paymentForm.method}
       onChange={handlePaymentChange}
-      style={{
-        width: '100%',
-        padding: '10px',
-        borderRadius: '6px',
-        border: '1px solid #ccc'
-      }}
     >
       <option value="Cash">Cash</option>
       <option value="UPI">UPI</option>
@@ -1917,42 +1810,25 @@ const selectedVisit = visits.find(
 
   {/* UPI Reference */}
   {paymentForm.method === 'UPI' && (
-    <div style={{ marginBottom: '1rem' }}>
-      <label
-        style={{
-          display: 'block',
-          marginBottom: '6px',
-          fontWeight: 'bold'
-        }}
-      >
+    <div className="cb-field">
+      <label className="cb-label" htmlFor="cb-upi">
         UPI Reference Number
       </label>
 
       <input
+        id="cb-upi"
+        className="cb-control"
         type="text"
         name="externalRef"
         value={paymentForm.externalRef}
         onChange={handlePaymentChange}
         placeholder="Enter UPI Ref No."
-        style={{
-          width: '100%',
-          padding: '10px',
-          borderRadius: '6px',
-          border: '1px solid #ccc'
-        }}
       />
     </div>
   )}
 
   {/* Print Payment Info */}
- <div
-  style={{
-    background: '#fff',
-    padding: '10px',
-    borderRadius: '6px',
-    marginTop: '10px'
-  }}
->
+ <div className="cb-pay-summary">
   <p>
     <strong>Payment Method:</strong>{" "}
     {paymentForm.method}
@@ -2060,24 +1936,18 @@ const selectedVisit = visits.find(
     )}
   </div>
 )}  */}
- <button type="submit" style={{ padding: '10px 15px', background: 'green', color: '#fff', border: 'none', borderRadius: '6px' }}>
+ <div className="cb-actions">
+ <button type="submit" className="screen-only cb-btn cb-btn-primary">
        Submit Bill & Payment
         </button>
      <button
   type="button"
   onClick={handlePrint}
-  className="screen-only"
-  style={{
-    padding: "10px 15px",
-    background: "#6c63ff",
-    color: "#fff",
-    border: "none",
-    borderRadius: "6px",
-    marginLeft: "10px",
-  }}
+  className="screen-only cb-btn cb-btn-outline"
 >
-  🖨 🖨 Print Bill & Payment
+  🖨 Print Bill & Payment
 </button>
+ </div>
 
       </form>
 
@@ -2090,4 +1960,3 @@ const selectedVisit = visits.find(
 };
 
 export default CreateBillForm;
-

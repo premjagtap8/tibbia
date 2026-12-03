@@ -1,0 +1,400 @@
+/* All classes use the "dp-" prefix so they never clash with the layout CSS.
+   Colours match the receptionist sidebar (rd- theme). */
+
+.dp-page,
+.dp-dialog-paper {
+  --dp-primary: #087f5b;
+  --dp-primary-dark: #064e3b;
+  --dp-primary-mid: #0f7a57;
+  --dp-primary-light: #e5f4ee;
+  --dp-bg: #f4f8f6;
+  --dp-text-dark: #243b36;
+  --dp-text-muted: #5f6f69; /* darker for readable contrast */
+  --dp-border: #e7eeea;
+  --dp-focus: #12a87a;
+  --dp-radius: 14px;
+  --dp-shadow: 0 1px 2px rgba(6, 78, 59, 0.05), 0 8px 24px rgba(6, 78, 59, 0.06);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dp-page {
+  width: 100%;
+  min-width: 0; /* lets the page shrink inside a flex layout next to a sidebar */
+  -webkit-font-smoothing: antialiased;
+}
+
+.dp-page *,
+.dp-page *::before,
+.dp-page *::after,
+.dp-dialog-paper *,
+.dp-dialog-paper *::before,
+.dp-dialog-paper *::after {
+  box-sizing: border-box; /* the dialog is in a portal, so it needs its own rule */
+}
+
+/* ---------- Header ---------- */
+.dp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.dp-title {
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); /* fluid type */
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--dp-text-dark);
+  text-wrap: balance;
+}
+
+.dp-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--dp-text-muted);
+}
+
+.dp-count {
+  padding: 7px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dp-primary-dark);
+  background: var(--dp-primary-light);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------- Table card ---------- */
+.dp-card {
+  container: dp-card / inline-size; /* layout responds to real available width */
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--dp-border);
+  border-radius: var(--dp-radius);
+  box-shadow: var(--dp-shadow);
+  overflow: hidden;
+}
+
+.dp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dp-table thead th {
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--dp-primary-dark);
+  white-space: nowrap;
+}
+
+.dp-table .dp-th-action {
+  text-align: center;
+}
+
+.dp-table tbody td {
+  padding: 14px 18px;
+  font-size: 0.84375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--dp-text-dark);
+  border-bottom: 1px solid var(--dp-border);
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+.dp-table tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+.dp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dp-table .dp-patient {
+  font-weight: 600;
+}
+
+.dp-bed {
+  display: inline-block;
+  min-width: 34px;
+  padding: 4px 10px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--dp-primary-dark);
+  background: var(--dp-primary-light);
+  border-radius: 8px;
+}
+
+.dp-table .dp-td-action {
+  text-align: center;
+}
+
+.dp-table .dp-empty {
+  padding: 40px 18px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--dp-text-muted);
+}
+
+/* ---------- Discharge button ---------- */
+.dp-table .dp-discharge-btn {
+  width: 44px; /* comfortable touch target on every device */
+  height: 44px;
+  color: var(--dp-primary);
+  background: var(--dp-primary-light);
+  border-radius: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+
+.dp-table .dp-discharge-btn:active {
+  transform: scale(0.95);
+}
+
+.dp-table .dp-discharge-btn:focus-visible {
+  outline: 3px solid var(--dp-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Dialog (rendered in a portal) ---------- */
+.dp-dialog-paper.MuiPaper-root {
+  width: calc(100% - 32px); /* width now accounts for the side margins */
+  max-width: 420px;
+  margin: 16px;
+  border-radius: var(--dp-radius);
+  border: 1px solid var(--dp-border);
+  box-shadow: 0 24px 60px rgba(6, 40, 30, 0.22);
+}
+
+.dp-dialog-paper .dp-dialog-title {
+  padding: 18px 24px;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  background: var(--dp-primary-dark);
+}
+
+.dp-dialog-paper .dp-dialog-title + .dp-dialog-content {
+  padding: 22px 24px 8px; /* beats MUI's "title + content" padding-top: 0 */
+}
+
+.dp-dialog-text {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--dp-text-dark);
+}
+
+.dp-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--dp-text-muted);
+}
+
+.dp-date-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming on focus */
+  color: var(--dp-text-dark);
+  color-scheme: light;
+  background: #ffffff;
+  border: 1px solid #cfdcd6;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dp-date-input:focus {
+  outline: 2px solid transparent; /* still visible in forced-colours mode */
+  border-color: var(--dp-primary);
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.18);
+}
+
+.dp-dialog-paper .dp-dialog-actions {
+  padding: 16px 24px 20px;
+  gap: 10px;
+}
+
+.dp-dialog-paper .dp-dialog-actions > .dp-btn {
+  margin-left: 0; /* removes MUI's extra margin that stacked on top of gap */
+}
+
+.dp-dialog-paper .dp-btn {
+  min-height: 44px;
+  padding: 8px 20px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: none;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.dp-dialog-paper .dp-btn:focus-visible {
+  outline: 3px solid var(--dp-focus);
+  outline-offset: 2px;
+}
+
+.dp-dialog-paper .dp-btn-cancel {
+  color: var(--dp-text-dark);
+  border-color: #cfdcd6;
+  background: #ffffff;
+}
+
+.dp-dialog-paper .dp-btn-primary {
+  color: #ffffff;
+  background: var(--dp-primary-mid);
+}
+
+/* ---------- Hover effects: only for devices that can hover ---------- */
+@media (hover: hover) {
+  .dp-table tbody tr:hover {
+    background: #f7fbf9;
+  }
+
+  .dp-table .dp-discharge-btn:hover {
+    color: #ffffff;
+    background: var(--dp-primary-mid);
+  }
+
+  .dp-dialog-paper .dp-btn-cancel:hover {
+    background: var(--dp-bg);
+    border-color: #b9ccc3;
+  }
+
+  .dp-dialog-paper .dp-btn-primary:hover {
+    background: var(--dp-primary-dark);
+    box-shadow: none;
+  }
+}
+
+/* ---------- Narrow card (phones, tablets beside a sidebar) ---------- */
+@container dp-card (max-width: 640px) {
+  .dp-table,
+  .dp-table tbody tr {
+    display: block;
+  }
+
+  /* Hide the header visually but keep it for screen readers */
+  .dp-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dp-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+    padding: 12px;
+    background: var(--dp-bg);
+  }
+
+  .dp-table tbody tr {
+    min-width: 0;
+    padding: 4px 14px;
+    background: #ffffff;
+    border: 1px solid var(--dp-border);
+    border-radius: 12px;
+  }
+
+  .dp-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding: 11px 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .dp-table tbody tr td:not(:last-child) {
+    border-bottom: 1px solid var(--dp-border); /* includes the last card */
+  }
+
+  .dp-table tbody tr td:last-child {
+    border-bottom: none;
+  }
+
+  /* Uses the data-label attributes already in your JSX */
+  .dp-table tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--dp-text-muted);
+  }
+
+  .dp-table tbody td.dp-empty {
+    display: block;
+    padding: 32px 12px;
+    text-align: center;
+  }
+
+  .dp-table tbody td.dp-empty::before {
+    content: none;
+  }
+}
+
+/* ---------- Phone dialog: bottom sheet ---------- */
+@media (max-width: 599.98px) {
+  .dp-dialog-paper.MuiPaper-root {
+    align-self: flex-end;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100% - 24px);
+    margin: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .dp-dialog-paper .dp-dialog-actions {
+    padding: 14px 24px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dp-dialog-paper .dp-dialog-actions > .dp-btn {
+    flex: 1;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dp-table tbody tr,
+  .dp-table .dp-discharge-btn,
+  .dp-date-input {
+    transition: none;
+  }
+
+  .dp-table .dp-discharge-btn:active {
+    transform: none;
+  }
+}

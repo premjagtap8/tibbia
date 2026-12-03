@@ -1,0 +1,583 @@
+/* All classes use the "cb-" prefix so they never clash with the layout CSS.
+   Colours match the receptionist sidebar (rd- theme).
+
+   NOTE: selectors are flat single classes and colours are hard-coded (no CSS
+   variables) on purpose. handlePrint() copies every ".cb-" rule into the print
+   window, which has no .cb-page / .cb-sheet ancestor and no :root variables.
+   Do not set "display" on .cb-print-text / .cb-print-only elements, because
+   the print-only / screen-only toggling is done by the inline <style> block.
+
+   New layout rules sit inside "@media screen" so they never change the printout. */
+
+/* ---------- Page + sheet ---------- */
+.cb-page {
+  width: 100%;
+  max-width: 1000px;
+  min-width: 0; /* lets the page shrink inside a flex layout next to the sidebar */
+  margin: 0 auto;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.cb-sheet {
+  padding: clamp(14px, 3vw, 32px); /* fluid spacing, phone to desktop */
+  overflow-wrap: break-word; /* long reports / reference numbers wrap */
+  background: #ffffff;
+  border: 1px solid #e7eeea;
+  border-radius: 14px;
+  color: #243b36;
+  box-sizing: border-box;
+}
+
+.cb-bill-id {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: #064e3b;
+  background: #e5f4ee;
+  border: 1px solid #cfe6db;
+  border-radius: 10px;
+}
+
+.cb-title {
+  margin: 0 0 24px;
+  padding-bottom: 14px;
+  text-align: center;
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.625rem); /* fluid heading */
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  font-weight: 700;
+  color: #064e3b;
+  border-bottom: 2px solid #087f5b;
+}
+
+/* ---------- Form fields ---------- */
+.cb-field {
+  margin-bottom: 18px;
+}
+
+.cb-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #566761; /* darker: the old #84928d was below 4.5:1 on white */
+}
+
+.cb-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #243b36;
+  background: #ffffff;
+  border: 1px solid #e7eeea;
+  border-radius: 9px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+select.cb-control {
+  cursor: pointer;
+}
+
+.cb-control::placeholder {
+  color: #6b7b76;
+}
+
+.cb-control:hover {
+  border-color: #cfe0d8;
+}
+
+.cb-control:focus {
+  border-color: #087f5b;
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.15);
+}
+
+.cb-print-text {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+/* Empty strip rendered when an admission / visit is selected - hide it */
+.cb-strip {
+  margin-bottom: 18px;
+  padding: 10px 15px;
+  background: #f4f8f6;
+  border-radius: 9px;
+  line-height: 1.6;
+}
+
+.cb-strip:empty {
+  display: none;
+}
+
+/* ---------- Panels (summary, reports, records) ---------- */
+.cb-panel {
+  margin-bottom: 20px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e7eeea;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.cb-panel-soft {
+  background: #f4f8f6;
+}
+
+.cb-panel p {
+  margin: 0 0 6px;
+}
+
+.cb-panel-title {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #087f5b;
+}
+
+.cb-subtitle {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cb-subtitle-opd {
+  color: #087f5b;
+}
+
+.cb-subtitle-ipd {
+  color: #b42318;
+}
+
+.cb-subtitle-sono {
+  color: #064e3b;
+}
+
+.cb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); /* never wider than its parent */
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cb-divider {
+  margin: 16px 0;
+  border: none;
+  border-top: 1px solid #e7eeea;
+}
+
+.cb-record {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: #f4f8f6;
+  border-radius: 9px;
+}
+
+.cb-record p,
+.cb-entry p {
+  margin: 0 0 4px;
+}
+
+.cb-entry {
+  margin-bottom: 8px;
+}
+
+.cb-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.cb-tag-ipd {
+  font-weight: 700;
+  color: #b42318;
+}
+
+.cb-tag-opd,
+.cb-paid {
+  font-weight: 700;
+  color: #087f5b;
+}
+
+.cb-unpaid {
+  font-weight: 700;
+  color: #b42318;
+}
+
+.cb-warning {
+  margin-bottom: 18px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  color: #7a5a00;
+  background: #fff7e0;
+  border: 1px solid #f3dfa2;
+  border-radius: 9px;
+}
+
+/* ---------- Billing items ---------- */
+.cb-section-title {
+  margin: 28px 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #064e3b;
+}
+
+.cb-item {
+  margin-bottom: 18px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e7eeea;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.cb-item-field {
+  margin-bottom: 12px;
+}
+
+.cb-error-text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.cb-detail {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  background: #f4f8f6;
+  border-radius: 9px;
+}
+
+.cb-detail p {
+  margin: 0;
+}
+
+/* ---------- Bill summary table ---------- */
+.cb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid #e7eeea;
+  border-radius: 12px;
+}
+
+.cb-table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums; /* digits line up in money columns */
+  background: #ffffff;
+}
+
+.cb-th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #064e3b;
+  border: 1px solid #064e3b;
+}
+
+.cb-td {
+  padding: 12px 14px;
+  font-size: 13.5px;
+  color: #243b36;
+  border: 1px solid #e7eeea;
+}
+
+.cb-totals {
+  margin-top: 16px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: #f4f8f6;
+  border-radius: 10px;
+}
+
+.cb-totals p {
+  margin: 0 0 6px;
+}
+
+.cb-totals p:last-child {
+  margin-bottom: 0;
+}
+
+.cb-due {
+  color: #b42318;
+}
+
+.cb-clear {
+  color: #087f5b;
+}
+
+/* ---------- Payment ---------- */
+.cb-payment {
+  margin-top: 24px;
+  padding: 18px;
+  background: #f4f8f6;
+  border: 1px solid #e7eeea;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.cb-pay-summary {
+  margin-top: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: #ffffff;
+  border: 1px solid #e7eeea;
+  border-radius: 9px;
+}
+
+.cb-pay-summary p {
+  margin: 0 0 4px;
+}
+
+.cb-pay-summary p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Buttons ---------- */
+.cb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.cb-btn {
+  min-height: 44px;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.cb-btn:focus-visible {
+  outline: 3px solid #7ee0b9;
+  outline-offset: 2px;
+}
+
+.cb-btn-primary {
+  color: #ffffff;
+  background: #0f7a57;
+  border: 1px solid #0f7a57;
+}
+
+.cb-btn-primary:hover {
+  background: #064e3b;
+  border-color: #064e3b;
+}
+
+.cb-btn-secondary {
+  margin-top: 6px;
+  color: #087f5b;
+  background: #e5f4ee;
+  border: 1px solid #cfe6db;
+}
+
+.cb-btn-secondary:hover {
+  color: #ffffff;
+  background: #0f7a57;
+  border-color: #0f7a57;
+}
+
+.cb-btn-outline {
+  color: #087f5b;
+  background: #ffffff;
+  border: 1px solid #087f5b;
+}
+
+.cb-btn-outline:hover {
+  background: #e5f4ee;
+}
+
+.cb-btn-danger {
+  min-height: 44px; /* comfortable touch target */
+  padding: 8px 16px;
+  color: #b42318;
+  background: #fdeeee;
+  border: 1px solid #f5c6c6;
+}
+
+.cb-btn-danger:hover {
+  color: #ffffff;
+  background: #b42318;
+  border-color: #b42318;
+}
+
+/* ---------- Screen layout ---------- */
+@media screen {
+  /* Children respond to the form's real width, not the window width.
+     (.cb-sheet, not .cb-page, so the toast container is never contained.) */
+  .cb-sheet {
+    container: cb-sheet / inline-size;
+  }
+
+  /* Billing row: fields share a line when there is room, stack when not */
+  .cb-item {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    align-items: end;
+    gap: 12px;
+  }
+
+  .cb-item > .cb-item-field {
+    min-width: 0; /* long option text cannot stretch the column */
+    margin-bottom: 0;
+  }
+
+  .cb-item > .cb-detail {
+    order: 1; /* details drop below the controls */
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .cb-item > .cb-btn-danger {
+    order: 2; /* stays last, below any details */
+    justify-self: start;
+  }
+
+  .cb-payment {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    column-gap: 14px;
+  }
+
+  .cb-payment > .cb-panel-title,
+  .cb-payment > .cb-pay-summary {
+    grid-column: 1 / -1;
+  }
+
+  .cb-payment > .cb-field {
+    min-width: 0;
+  }
+
+  .cb-totals p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+
+  .cb-table tbody tr:nth-child(even) {
+    background: #fafcfb;
+  }
+
+  .cb-control:user-invalid {
+    border-color: #b42318;
+  }
+
+  .cb-btn:active {
+    transform: translateY(1px);
+  }
+}
+
+/* ---------- Narrow form (phones, or tablet with sidebar open) ---------- */
+@container cb-sheet (max-width: 560px) {
+  .cb-item > .cb-btn-danger {
+    justify-self: stretch;
+  }
+
+  .cb-actions {
+    flex-direction: column;
+  }
+
+  .cb-actions .cb-btn,
+  .cb-btn-secondary {
+    width: 100%;
+  }
+
+  /* Bill summary becomes one card per item: no sideways scrolling */
+  .cb-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .cb-table thead {
+    display: none;
+  }
+
+  .cb-table tbody,
+  .cb-table tr {
+    display: block;
+  }
+
+  .cb-table tr + tr {
+    border-top: 2px solid #cfe6db;
+  }
+
+  .cb-table .cb-td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 14px;
+    text-align: right;
+    border: none;
+  }
+
+  .cb-td::before {
+    font-weight: 600;
+    color: #566761;
+    text-align: left;
+  }
+
+  .cb-td:nth-child(1)::before { content: "#"; }
+  .cb-td:nth-child(2)::before { content: "Item"; }
+  .cb-td:nth-child(3)::before { content: "Qty"; }
+  .cb-td:nth-child(4)::before { content: "Rate"; }
+  .cb-td:nth-child(5)::before { content: "Amount"; }
+}
+
+/* ---------- Phones (screen only, so A4 printing is not treated as mobile) ---------- */
+@media screen and (max-width: 767.98px) {
+  .cb-panel,
+  .cb-payment {
+    padding: 14px;
+  }
+}
+
+/* ---------- Touch devices ---------- */
+@media screen and (pointer: coarse) {
+  .cb-control {
+    min-height: 48px;
+    font-size: 16px; /* stops iOS Safari zooming in on focus */
+  }
+
+  .cb-btn {
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cb-control,
+  .cb-btn {
+    transition: none;
+  }
+
+  .cb-btn:active {
+    transform: none;
+  }
+}

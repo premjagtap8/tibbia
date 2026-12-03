@@ -1,4 +1,4 @@
-import React, { useState, useEffect ,useRef} from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import {
@@ -6,6 +6,7 @@ import {
   Button
 } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import './BillPaymentHistory.css';
 
 export default function BillPaymentHistory() {
   const [patients, setPatients] = useState([]);
@@ -15,11 +16,11 @@ export default function BillPaymentHistory() {
   const [payments, setPayments] = useState([]);
   const [error, setError] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
-const printRef = useRef(null);
+  const printRef = useRef(null);
   const token = localStorage.getItem('jwt');
   const headers = { Authorization: `Bearer ${token}` };
   const BASE_URL = process.env.REACT_APP_BASE_URL;
-const isMobile = useMediaQuery('(max-width:600px)');
+  const isMobile = useMediaQuery('(max-width:600px)');
 
   useEffect(() => {
     const fetchPatients = async () => {
@@ -36,7 +37,7 @@ const isMobile = useMediaQuery('(max-width:600px)');
         //   }
         // }
 
-    setPatients(patientRes.data.patients || []);
+        setPatients(patientRes.data.patients || []);
       } catch {
         toast.error('Failed to load patients');
       }
@@ -62,21 +63,29 @@ const isMobile = useMediaQuery('(max-width:600px)');
     }
     setOpenDialog(true);
   };
+
   const handlePrint = () => {
-  if (!printRef.current) return;
-  const printContents = printRef.current.innerHTML;
-  const newWindow = window.open('', '', 'width=900,height=700');
-  newWindow.document.write(`
+    if (!printRef.current) return;
+    const printContents = printRef.current.innerHTML;
+    const newWindow = window.open('', '', 'width=900,height=700');
+    newWindow.document.write(`
     <html>
       <head>
         <title>Bill & Payment History</title>
         <style>
-          body { font-family: Arial, sans-serif; padding: 20px; }
+          body { font-family: Arial, sans-serif; padding: 20px; color: #243b36; }
           table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
           th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-          th { background-color: #f5f5f5; }
+          th { background-color: #e5f4ee; }
           h2, h3, h4 { margin-top: 1rem; }
-          .payment-card { border:1px solid #ccc; padding:8px; margin-bottom:8px; border-radius:6px; }
+          .bph-num { text-align: right; }
+          .bph-type { display: inline-block; font-weight: bold; padding: 6px 12px; border: 1px solid #ccc; border-radius: 6px; }
+          .bph-items { display: flex; flex-direction: column; gap: 8px; }
+          .bph-item, .bph-payment { border: 1px solid #ccc; padding: 8px 12px; border-radius: 6px; break-inside: avoid; }
+          .bph-payment { margin-bottom: 8px; }
+          .bph-item-title { font-weight: bold; margin-bottom: 6px; }
+          .bph-item-grid { display: grid; grid-template-columns: 120px 1fr; gap: 6px 8px; }
+          .bph-total-card { display: flex; justify-content: space-between; font-weight: bold; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; }
         </style>
       </head>
       <body>
@@ -84,48 +93,50 @@ const isMobile = useMediaQuery('(max-width:600px)');
       </body>
     </html>
   `);
-  newWindow.document.close();
-  newWindow.print();
-};
+    newWindow.document.close();
+    newWindow.print();
+  };
 
   return (
-    <div style={{ padding: '1.5rem', fontFamily: 'Arial, sans-serif' }}>
-      <h2>Patient Bill & Payment History</h2>
+    <div className="bph-page">
+      <div className="bph-header">
+        <h2>Patient Bill & Payment History</h2>
+        <p>Select a patient, then open a bill to see its charges and payments.</p>
+      </div>
 
-      <label><strong>Patient:</strong></label>
-      <select
-        value={selectedPatient}
-        onChange={e => setSelectedPatient(e.target.value)}
-        style={{ marginLeft: '1rem', padding: '0.4rem', fontSize: '1rem' }}
-      >
-        <option value="">-- Select --</option>
-        {patients.map(p => (
-          <option key={p._id} value={p._id}>{p.fullName}</option>
-        ))}
-      </select>
+      <div className="bph-card">
+        <div className="bph-field">
+          <label htmlFor="bph-patient">Patient</label>
+          <select
+            id="bph-patient"
+            className="bph-control"
+            value={selectedPatient}
+            onChange={e => setSelectedPatient(e.target.value)}
+          >
+            <option value="">-- Select --</option>
+            {patients.map(p => (
+              <option key={p._id} value={p._id}>{p.fullName}</option>
+            ))}
+          </select>
+        </div>
+      </div>
 
       {bills.length > 0 && (
-        <div style={{ marginTop: '1rem' }}>
-          <h3>All Bills:</h3>
-          <ul style={{ listStyle: 'none', paddingLeft: 0 }}>
+        <div className="bph-card bph-bills">
+          <h3 className="bph-section-title">All Bills:</h3>
+          <ul className="bph-list">
             {bills.map(b => (
-              <li key={b._id} style={{ marginBottom: '0.5rem' }}>
+              <li key={b._id}>
                 <Button
-                  variant="contained"
-                  color={selectedBill?._id === b._id ? "primary" : "success"}
+                  className={`bph-bill-btn ${selectedBill?._id === b._id ? 'bph-bill-btn-active' : ''}`}
                   onClick={() => handleBillClick(b)}
                   fullWidth
-                  style={{ justifyContent: 'flex-start' }}
                 >
-                  {/* {new Date(b.bill_date).toLocaleDateString()} ({b.payment_status}) */}
-
-{new Date(b.bill_date).toLocaleDateString()}
-{" - "}
-{b.ipd_admission_id_ref ? "🏥 IPD" : "🩺 OPD"}
-{" "}
-({b.payment_status})
-
-
+                  {new Date(b.bill_date).toLocaleDateString()}
+                  {" - "}
+                  {b.ipd_admission_id_ref ? "🏥 IPD" : "🩺 OPD"}
+                  {" "}
+                  ({b.payment_status})
                 </Button>
               </li>
             ))}
@@ -134,214 +145,152 @@ const isMobile = useMediaQuery('(max-width:600px)');
       )}
 
       {/* Bill Details Dialog */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="md" fullWidth  fullScreen={isMobile}>
-        <DialogTitle>Bill Details</DialogTitle>
-    <DialogContent ref={printRef}>
+      <Dialog
+        className="bph-dialog"
+        open={openDialog}
+        onClose={() => setOpenDialog(false)}
+        maxWidth="md"
+        fullWidth
+        fullScreen={isMobile}
+      >
+        <DialogTitle className="bph-dialog-title">Bill Details</DialogTitle>
+        <DialogContent className="bph-dialog-content" ref={printRef}>
           {selectedBill && (
             <>
+              <p className={`bph-type ${selectedBill.ipd_admission_id_ref ? 'bph-type-ipd' : 'bph-type-opd'}`}>
+                {selectedBill.ipd_admission_id_ref
+                  ? "🏥 IPD Patient"
+                  : "🩺 OPD Patient"}
+              </p>
 
+              <h4 className="bph-subtitle">Charges Summary</h4>
 
-            <p
-  style={{
-    backgroundColor:
-      selectedBill.ipd_admission_id_ref ? "#ffe5e5" : "#e5f2ff",
+              {isMobile ? (
+                // ---------- MOBILE: CARD VIEW ----------
+                <div className="bph-items">
+                  {(selectedBill.items || []).map((item, idx) => {
+                    const qty = Number(item?.quantity || 0);
+                    const unit = Number(item?.unit_price || 0);
+                    const sub = qty * unit;
 
-    color:
-      selectedBill.ipd_admission_id_ref ? "#c62828" : "#1565c0",
+                    return (
+                      <div key={idx} className="bph-item">
+                        <div className="bph-item-title">Item #{idx + 1}</div>
 
-    padding: "8px 14px",
-    borderRadius: "6px",
-    fontWeight: "bold",
-    display: "inline-block",
-    marginBottom: "1rem"
-  }}
->
-  {selectedBill.ipd_admission_id_ref
-    ? "🏥 IPD Patient"
-    : "🩺 OPD Patient"}
-</p>
+                        <div className="bph-item-grid">
+                          <div className="bph-muted">Description</div>
+                          <div>{item?.description || '—'}</div>
 
+                          <div className="bph-muted">Type</div>
+                          <div>{item?.item_type || '—'}</div>
 
-<h4>Charges Summary</h4>
+                          <div className="bph-muted">Qty</div>
+                          <div>{qty}</div>
 
-{isMobile ? (
-  // ---------- MOBILE: CARD VIEW ----------
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-    {(selectedBill.items || []).map((item, idx) => {
-      const qty = Number(item?.quantity || 0);
-      const unit = Number(item?.unit_price || 0);
-      const sub = qty * unit;
+                          <div className="bph-muted">Unit Price</div>
+                          <div>₹{unit.toFixed(2)}</div>
 
-      return (
-        <div
-          key={idx}
-          style={{
-            border: '1px solid #e0e0e0',
-            borderRadius: 8,
-            padding: '10px 12px',
-            background: '#fff',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-          }}
-        >
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>
-            Item #{idx + 1}
-          </div>
+                          <div className="bph-muted">Subtotal</div>
+                          <div className="bph-strong">₹{sub.toFixed(2)}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '120px 1fr',
-              rowGap: 6,
-              columnGap: 8,
-              fontSize: '0.95rem',
-            }}
-          >
-            <div style={{ color: '#666' }}>Description</div>
-            <div>{item?.description || '—'}</div>
+                  {/* Total Card */}
+                  <div className="bph-total-card">
+                    <span>Total</span>
+                    <span>
+                      ₹
+                      {(selectedBill.items || [])
+                        .reduce((sum, i) => sum + Number(i.quantity || 0) * Number(i.unit_price || 0), 0)
+                        .toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                // ---------- DESKTOP: TABLE VIEW ----------
+                <div className="bph-table-wrap">
+                  <table className="bph-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Description</th>
+                        <th>Type</th>
+                        <th className="bph-num">Qty</th>
+                        <th className="bph-num">Unit Price</th>
+                        <th className="bph-num">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(selectedBill.items || []).map((item, idx) => {
+                        const qty = Number(item?.quantity || 0);
+                        const unit = Number(item?.unit_price || 0);
+                        const sub = qty * unit;
 
-            <div style={{ color: '#666' }}>Type</div>
-            <div>{item?.item_type || '—'}</div>
+                        return (
+                          <tr key={idx}>
+                            <td>{idx + 1}</td>
+                            <td>{item?.description || '—'}</td>
+                            <td>{item?.item_type || '—'}</td>
+                            <td className="bph-num">{qty}</td>
+                            <td className="bph-num">₹{unit.toFixed(2)}</td>
+                            <td className="bph-num">₹{sub.toFixed(2)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td colSpan={5} className="bph-num">Total:</td>
+                        <td className="bph-num">
+                          ₹
+                          {(selectedBill.items || [])
+                            .reduce((sum, i) => sum + Number(i.quantity || 0) * Number(i.unit_price || 0), 0)
+                            .toFixed(2)}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              )}
 
-            <div style={{ color: '#666' }}>Qty</div>
-            <div>{qty}</div>
-
-            <div style={{ color: '#666' }}>Unit Price</div>
-            <div>₹{unit.toFixed(2)}</div>
-
-            <div style={{ color: '#666' }}>Subtotal</div>
-            <div style={{ fontWeight: 600 }}>₹{sub.toFixed(2)}</div>
-          </div>
-        </div>
-      );
-    })}
-
-    {/* Total Card */}
-    <div
-      style={{
-        border: '1px solid #e0e0e0',
-        borderRadius: 8,
-        padding: '10px 12px',
-        background: '#fafafa',
-        marginTop: 6,
-        display: 'flex',
-        justifyContent: 'space-between',
-        fontWeight: 700,
-      }}
-    >
-      <span>Total</span>
-      <span>
-        ₹
-        {(selectedBill.items || [])
-          .reduce((sum, i) => sum + Number(i.quantity || 0) * Number(i.unit_price || 0), 0)
-          .toFixed(2)}
-      </span>
-    </div>
-  </div>
-) : (
-  // ---------- DESKTOP: TABLE VIEW ----------
-  <div style={{ overflowX: 'auto' }}>
-    <table
-      style={{
-        width: '100%',
-        borderCollapse: 'collapse',
-        marginBottom: '1rem',
-        border: '1px solid #ccc',
-        minWidth: '600px',
-      }}
-    >
-      <thead>
-        <tr style={{ backgroundColor: '#f0f0f0' }}>
-          <th style={{ border: '1px solid #ccc', padding: '8px' }}>#</th>
-          <th style={{ border: '1px solid #ccc', padding: '8px' }}>Description</th>
-          <th style={{ border: '1px solid #ccc', padding: '8px' }}>Type</th>
-          <th style={{ border: '1px solid #ccc', padding: '8px' }}>Qty</th>
-          <th style={{ border: '1px solid #ccc', padding: '8px' }}>Unit Price</th>
-          <th style={{ border: '1px solid #ccc', padding: '8px' }}>Subtotal</th>
-        </tr>
-      </thead>
-      <tbody>
-        {(selectedBill.items || []).map((item, idx) => {
-          const qty = Number(item?.quantity || 0);
-          const unit = Number(item?.unit_price || 0);
-          const sub = qty * unit;
-
-          return (
-            <tr key={idx}>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{idx + 1}</td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-                {item?.description || '—'}
-              </td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-                {item?.item_type || '—'}
-              </td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{qty}</td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-                ₹{unit.toFixed(2)}
-              </td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-                ₹{sub.toFixed(2)}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-      <tfoot>
-        <tr style={{ fontWeight: 'bold' }}>
-          <td
-            colSpan={5}
-            style={{ border: '1px solid #ccc', padding: '8px', textAlign: 'right' }}
-          >
-            Total:
-          </td>
-          <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-            ₹
-            {(selectedBill.items || [])
-              .reduce((sum, i) => sum + Number(i.quantity || 0) * Number(i.unit_price || 0), 0)
-              .toFixed(2)}
-          </td>
-        </tr>
-      </tfoot>
-    </table>
-  </div>
-)}
-
-
-
-
-              <h4>Payment History</h4>
+              <h4 className="bph-subtitle">Payment History</h4>
               {payments.length === 0 ? (
-                <p>No payments for this bill.</p>
+                <p className="bph-muted">No payments for this bill.</p>
               ) : (
                 payments.map(p => (
-                  <div key={p._id} style={{ border: '1px solid #ccc', padding: '0.5rem', marginBottom: '0.5rem' }}>
+                  <div key={p._id} className="bph-payment">
                     <p><strong>Date:</strong> {new Date(p.payment_date).toLocaleString()}</p>
                     <p><strong>Amount:</strong> ₹{p.amount_paid}</p>
                     <p><strong>Method:</strong> {p.payment_method}</p>
-                     <p>
-  <strong>By:</strong>{" "}
-  {p.received_by_user_id_ref 
-    ? `${p.received_by_user_id_ref?.name} (${p.received_by_user_id_ref?.role})` 
-    : "n/a"}
-</p>
+                    <p>
+                      <strong>By:</strong>{" "}
+                      {p.received_by_user_id_ref
+                        ? `${p.received_by_user_id_ref?.name} (${p.received_by_user_id_ref?.role})`
+                        : "n/a"}
+                    </p>
                   </div>
                 ))
               )}
             </>
           )}
         </DialogContent>
-        <DialogActions>
-           <Button onClick={handlePrint} variant="contained" color="primary">
-    Print
-  </Button>
-          <Button onClick={() => setOpenDialog(false)} variant="outlined">Close</Button>
+        <DialogActions className="bph-dialog-actions">
+          <Button onClick={handlePrint} className="bph-btn bph-btn-primary">
+            Print
+          </Button>
+          <Button onClick={() => setOpenDialog(false)} className="bph-btn bph-btn-secondary">
+            Close
+          </Button>
         </DialogActions>
       </Dialog>
 
       {selectedPatient && bills.length === 0 && (
-        <p style={{ marginTop: '1rem', color: '#d32f2f' }}>No bills for this patient.</p>
+        <p className="bph-message">No bills for this patient.</p>
       )}
 
-      {error && <p style={{ color: 'red', marginTop: '1rem' }}>{error}</p>}
+      {error && <p className="bph-message" role="alert">{error}</p>}
     </div>
   );
 }

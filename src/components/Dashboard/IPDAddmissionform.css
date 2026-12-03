@@ -1,0 +1,240 @@
+/* IPD Admission form, matched to the receptionist sidebar.
+   Everything is scoped to .ipd-page. */
+
+.ipd-page {
+  --ipd-border: var(--rd-border, #e7eeea);
+  --ipd-field-border: #cfdcd6;
+  --ipd-text: var(--rd-text-dark, #243b36);
+  --ipd-muted: #5b6b65;
+  --ipd-primary: var(--rd-primary, #087f5b);
+  --ipd-primary-light: var(--rd-primary-light, #e5f4ee);
+  --ipd-primary-dark: #064e3b; /* sidebar green */
+  --ipd-surface: var(--rd-main-bg, #f4f8f6);
+  --ipd-control-height: 46px;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 820px;
+  min-width: 0;
+  margin: 0 auto;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ipd-text);
+}
+
+.ipd-page *,
+.ipd-page *::before,
+.ipd-page *::after {
+  box-sizing: border-box;
+}
+
+.ipd-page .ipd-card {
+  /* container lives on the card, so it never wraps the ToastContainer */
+  container: ipd / inline-size;
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--ipd-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(6 78 59 / 0.04), 0 12px 32px rgb(6 78 59 / 0.07);
+}
+
+/* ---------- Header ---------- */
+.ipd-page .ipd-header {
+  padding: 22px clamp(16px, 4cqi, 28px);
+  background: linear-gradient(135deg, var(--ipd-primary-dark), #076348);
+}
+
+.ipd-page .ipd-title {
+  margin: 0;
+  font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: #ffffff;
+}
+
+.ipd-page .ipd-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: #d5ece2;
+}
+
+/* ---------- Fields ---------- */
+.ipd-page .ipd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  padding: clamp(16px, 4cqi, 28px);
+}
+
+.ipd-page .ipd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ipd-page .ipd-field label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ipd-muted);
+}
+
+.ipd-page .ipd-field input,
+.ipd-page .ipd-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: var(--ipd-control-height);
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--ipd-field-border);
+  border-radius: 10px;
+  background-color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ipd-text);
+  text-overflow: ellipsis;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* same chevron in every browser */
+.ipd-page .ipd-field select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%235b6b65' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+/* iOS Safari: stop the date field collapsing or centring its value */
+.ipd-page .ipd-field input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ipd-page .ipd-field input[type="date"]::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+}
+
+.ipd-page .ipd-field input:focus,
+.ipd-page .ipd-field select:focus {
+  outline: 2px solid transparent;
+  border-color: var(--ipd-primary);
+  box-shadow: 0 0 0 3px rgb(8 127 91 / 0.2);
+}
+
+.ipd-page .ipd-field input[readonly] {
+  background-color: var(--ipd-surface);
+}
+
+.ipd-page .ipd-field select:disabled {
+  background-color: var(--ipd-surface);
+  color: var(--ipd-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ---------- Submit ---------- */
+.ipd-page .ipd-submit {
+  display: block;
+  width: auto;
+  min-width: 180px;
+  min-height: var(--ipd-control-height);
+  margin: 0 clamp(16px, 4cqi, 28px) clamp(16px, 4cqi, 28px) auto;
+  padding: 0 28px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ipd-primary);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ipd-page .ipd-submit:active {
+  transform: scale(0.98);
+}
+
+.ipd-page .ipd-submit:focus-visible {
+  outline: 3px solid var(--ipd-primary);
+  outline-offset: 2px;
+}
+
+/* hover only where a real pointer exists, so it doesn't stick on touch */
+@media (hover: hover) {
+  .ipd-page .ipd-field input:not([readonly]):hover,
+  .ipd-page .ipd-field select:not(:disabled):hover {
+    border-color: var(--ipd-primary);
+  }
+
+  .ipd-page .ipd-submit:hover {
+    background: var(--ipd-primary-dark);
+    box-shadow: 0 6px 16px rgb(6 78 59 / 0.22);
+  }
+}
+
+/* ---------- Success ---------- */
+.ipd-page .ipd-success {
+  margin: 0;
+  padding: 40px 20px;
+  border: 1px solid var(--ipd-border);
+  border-radius: 16px;
+  background: var(--ipd-primary-light);
+  font-size: 1.125rem;
+  text-align: center;
+  color: var(--ipd-primary-dark);
+}
+
+/* ---------- Mobile (card narrower than 560px) ---------- */
+@container ipd (max-width: 559.98px) {
+  .ipd-page .ipd-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .ipd-page .ipd-header {
+    padding: 18px 16px;
+  }
+
+  .ipd-page .ipd-submit {
+    width: calc(100% - 32px);
+    margin: 0 16px 16px;
+  }
+}
+
+/* 16px text stops iOS Safari zooming on focus */
+@media (pointer: coarse) {
+  .ipd-page {
+    --ipd-control-height: 50px;
+  }
+
+  .ipd-page .ipd-field input,
+  .ipd-page .ipd-field select {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ipd-page .ipd-field input,
+  .ipd-page .ipd-field select,
+  .ipd-page .ipd-submit {
+    transition: none;
+  }
+
+  .ipd-page .ipd-submit:active {
+    transform: none;
+  }
+}

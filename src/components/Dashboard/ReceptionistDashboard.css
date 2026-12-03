@@ -1,0 +1,570 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* All classes use the "rd-" prefix so they never clash with AdminLayout.css */
+
+.rd-layout {
+  --rd-primary: #087f5b;
+  --rd-primary-light: #e5f4ee;
+  --rd-main-bg: #f4f8f6;
+  --rd-text-dark: #243b36;
+  --rd-text-muted: #84928d;
+  --rd-border: #e7eeea;
+  --rd-sidebar-width: 270px;
+  --rd-topbar-height: 76px;
+  --rd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--rd-main-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.rd-layout *,
+.rd-layout *::before,
+.rd-layout *::after {
+  box-sizing: border-box;
+}
+
+.rd-layout button {
+  font-family: inherit;
+}
+
+/* ---------- Sidebar ---------- */
+.rd-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rd-sidebar-width);
+  max-width: 86vw;
+  height: 100vh;
+  height: 100dvh; /* mobile browsers: keeps Logout above the address/tool bar */
+  display: flex;
+  flex-direction: column;
+  background: #064e3b;
+  border-right: 1px solid #053d2e;
+  color: #ffffff;
+  z-index: 1001;
+}
+
+.rd-sidebar-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.3s var(--rd-ease), visibility 0s;
+}
+
+/* visibility removes the closed sidebar from the tab order / a11y tree
+   (delayed so the slide-out animation still plays) */
+.rd-sidebar-closed {
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.3s var(--rd-ease), visibility 0s linear 0.3s;
+}
+
+.rd-brand {
+  height: var(--rd-topbar-height);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+  border-bottom: 1px solid #053d2e;
+  flex-shrink: 0;
+}
+
+.rd-logo {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #064e3b;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.rd-logo svg {
+  font-size: 29px;
+}
+
+.rd-brand-text h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.rd-brand-text span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a7d8c4;
+}
+
+.rd-sidebar-scroll {
+  flex: 1;
+  min-height: 0; /* lets the flex child actually scroll instead of growing */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #2f6b58 transparent;
+}
+
+.rd-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rd-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #2f6b58;
+  border-radius: 10px;
+}
+
+.rd-sidebar-heading {
+  margin: 0 0 12px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a7d8c4;
+}
+
+.rd-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rd-link {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.rd-link:hover {
+  background: #0a6447;
+}
+
+.rd-link.active {
+  background: #0f7a57;
+  font-weight: 700;
+}
+
+.rd-link:focus-visible,
+.rd-submenu-link:focus-visible,
+.rd-toggle:focus-visible,
+.rd-icon-btn:focus-visible {
+  outline: 3px solid #7ee0b9;
+  outline-offset: 2px;
+}
+
+/* Two-class selector beats MUI's single-class font-size, so no !important */
+.rd-layout .rd-nav-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.rd-module-button {
+  text-align: left;
+}
+
+.rd-module-button span {
+  flex: 1;
+  min-width: 0;
+}
+
+.rd-layout .rd-arrow {
+  font-size: 19px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.rd-arrow-open {
+  transform: rotate(180deg);
+}
+
+/* ---------- Submenu ---------- */
+.rd-submenu {
+  display: flex;
+  flex-direction: column;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden; /* collapsed links are not focusable */
+  margin-left: 21px;
+  transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+
+.rd-submenu-open {
+  max-height: 500px;
+  opacity: 1;
+  visibility: visible;
+  padding: 5px 0;
+  transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease,
+    visibility 0s;
+}
+
+.rd-submenu-link {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  color: #d4ebe2;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  /* 2px transparent by default so the active state doesn't shift the text */
+  border-left: 2px solid #2f6b58;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.rd-submenu-link:hover {
+  color: #ffffff;
+  background: #0a6447;
+}
+
+.rd-submenu-active {
+  color: #ffffff;
+  font-weight: 700;
+  border-left-color: #7ee0b9;
+}
+
+.rd-submenu-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5e9582;
+  flex-shrink: 0;
+}
+
+.rd-submenu-active .rd-submenu-dot {
+  background: #7ee0b9;
+}
+
+.rd-sidebar-bottom {
+  flex-shrink: 0;
+  padding: 12px 14px 20px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom)); /* iPhone home bar */
+  border-top: 1px solid #053d2e;
+}
+
+.rd-logout {
+  color: #ffb4b4;
+}
+
+.rd-logout:hover {
+  background: #7f1d1d;
+  color: #ffffff;
+}
+
+/* ---------- Main ---------- */
+.rd-main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s var(--rd-ease);
+}
+
+.rd-main-expanded {
+  margin-left: var(--rd-sidebar-width);
+}
+
+.rd-main-full {
+  margin-left: 0;
+}
+
+/* ---------- Topbar ---------- */
+.rd-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: var(--rd-topbar-height);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 30px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--rd-border);
+}
+
+.rd-topbar-left,
+.rd-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rd-topbar-left {
+  min-width: 0; /* allows the title to truncate instead of pushing the profile off-screen */
+}
+
+.rd-topbar-right {
+  flex-shrink: 0;
+}
+
+.rd-toggle,
+.rd-icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rd-border);
+  background: #ffffff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.rd-toggle {
+  color: var(--rd-primary);
+}
+
+.rd-toggle:hover {
+  background: var(--rd-primary-light);
+}
+
+.rd-icon-btn {
+  color: #687b71;
+}
+
+.rd-icon-btn:hover {
+  background: var(--rd-main-bg);
+}
+
+.rd-topbar-title {
+  min-width: 0;
+}
+
+.rd-topbar-title h3,
+.rd-topbar-title p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rd-topbar-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rd-text-dark);
+}
+
+.rd-topbar-title p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--rd-text-muted);
+}
+
+.rd-notification-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  background: #ed6868;
+  border-radius: 50%;
+}
+
+.rd-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 17px;
+  border-left: 1px solid var(--rd-border);
+}
+
+.rd-avatar {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rd-primary-light);
+  color: var(--rd-primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rd-avatar svg {
+  font-size: 25px;
+}
+
+.rd-profile-details h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rd-text-dark);
+}
+
+.rd-profile-details span {
+  font-size: 11px;
+  color: var(--rd-text-muted);
+}
+
+/* ---------- Content ---------- */
+.rd-content {
+  flex: 1;
+  min-width: 0; /* stops wide tables/forms from stretching the whole page */
+  padding: clamp(16px, 2.2vw, 27px) clamp(14px, 2.5vw, 30px);
+  background: var(--rd-main-bg);
+  /* To use a background image like the admin page, uncomment:
+  background-image: url("../../assets/admin-dash-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat; */
+}
+
+.rd-welcome {
+  max-width: 560px;
+  padding: 28px 30px;
+  background: #ffffff;
+  border: 1px solid var(--rd-border);
+  border-radius: 14px;
+}
+
+.rd-welcome h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--rd-text-dark);
+}
+
+.rd-welcome p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--rd-text-muted);
+}
+
+/* ---------- Drawer overlay (hidden on desktop) ---------- */
+.rd-overlay {
+  display: none;
+}
+
+/* ==========================================================
+   TABLET + MOBILE  (< 1024px): sidebar becomes a drawer.
+   Keep in sync with DESKTOP_QUERY in the .jsx file.
+   ========================================================== */
+@media (max-width: 1023.98px) {
+  .rd-main,
+  .rd-main-expanded,
+  .rd-main-full {
+    margin-left: 0;
+  }
+
+  .rd-sidebar-open {
+    box-shadow: 8px 0 32px rgba(6, 40, 30, 0.25);
+  }
+
+  .rd-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 40, 32, 0.45);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    z-index: 1000;
+    animation: rd-fade-in 0.25s ease both;
+  }
+}
+
+/* ==========================================================
+   MOBILE  (< 768px)
+   ========================================================== */
+@media (max-width: 767.98px) {
+  .rd-layout {
+    --rd-topbar-height: 64px;
+  }
+
+  .rd-topbar {
+    padding: 0 14px;
+  }
+
+  .rd-topbar-left,
+  .rd-topbar-right {
+    gap: 10px;
+  }
+
+  .rd-topbar-title h3 {
+    font-size: 14px;
+  }
+
+  .rd-topbar-title p {
+    display: none; /* subtitle is the first thing to go on small screens */
+  }
+
+  .rd-profile {
+    padding-left: 10px;
+  }
+
+  .rd-profile-details {
+    display: none;
+  }
+
+  .rd-toggle,
+  .rd-icon-btn {
+    width: 44px; /* 44px minimum touch target */
+    height: 44px;
+  }
+
+  .rd-welcome {
+    max-width: none;
+    padding: 22px 20px;
+  }
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 359.98px) {
+  .rd-topbar-title {
+    display: none;
+  }
+}
+
+/* ---------- Large screens: stop forms stretching edge to edge ---------- */
+@media (min-width: 1800px) {
+  .rd-content {
+    padding-inline: 40px;
+  }
+}
+
+@keyframes rd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-layout *,
+  .rd-layout *::before,
+  .rd-layout *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

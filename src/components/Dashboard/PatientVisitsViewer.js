@@ -20,6 +20,7 @@ import {
 import SearchIcon from '@mui/icons-material/Search';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import './PatientVisitsViewer.css';
 
 const PatientVisitsViewer = () => {
   const [patientId, setPatientId] = useState('');
@@ -62,14 +63,28 @@ const BASE_URL = process.env.REACT_APP_BASE_URL;
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Typography variant="h4" gutterBottom>
-        Search Patient Visits
-      </Typography>
+    <Container maxWidth={false} disableGutters className="patient-visits-page">
+      <div className="pv-card">
+      <Box className="pv-header">
+        <Box>
+          <Typography variant="h4" component="h2" className="pv-title">
+            Search Patient Visits
+          </Typography>
+          <Typography component="p" className="pv-subtitle">
+            Enter a patient ID to view their visit history
+          </Typography>
+        </Box>
+        {visits.length > 0 && (
+          <Typography component="span" className="pv-total">
+            Total Visits: {visits.length}
+          </Typography>
+        )}
+      </Box>
 
-      <Box sx={{ mb: 3 }}>
+      <Box className="pv-search">
         <TextField
           fullWidth
+          size="small"
           variant="outlined"
           label="Enter Patient ID"
           value={patientId}
@@ -80,7 +95,12 @@ const BASE_URL = process.env.REACT_APP_BASE_URL;
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton onClick={fetchVisits} disabled={loading}>
+                <IconButton
+                  className="pv-search-btn"
+                  aria-label="Search visits"
+                  onClick={fetchVisits}
+                  disabled={loading}
+                >
                   {loading ? <CircularProgress size={20} /> : <SearchIcon />}
                 </IconButton>
               </InputAdornment>
@@ -91,12 +111,8 @@ const BASE_URL = process.env.REACT_APP_BASE_URL;
 
       {visits.length > 0 ? (
         <Box>
-          <Typography variant="h6" gutterBottom>
-            Total Visits: {visits.length}
-          </Typography>
-
-          <TableContainer component={Paper}>
-            <Table>
+          <TableContainer component={Paper} elevation={0} className="pv-table-wrapper">
+            <Table className="pv-table">
               <TableHead>
                 <TableRow>
                   <TableCell><strong>Visit Type</strong></TableCell>
@@ -109,15 +125,17 @@ const BASE_URL = process.env.REACT_APP_BASE_URL;
               <TableBody>
                 {visits.map((visit) => (
                   <TableRow key={visit._id}>
-                    <TableCell>{visit.visitType}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Visit Type">{visit.visitType}</TableCell>
+                    <TableCell data-label="Doctor">
                       {visit.assignedDoctorId?.fullName ||
                         visit.assignedDoctorId?.userId?.name ||
                         'N/A'}
                     </TableCell>
-                    <TableCell>{visit.referredBy?.name || 'N/A'}</TableCell>
-                    <TableCell>{new Date(visit.visitDate).toLocaleString()}</TableCell>
-                    <TableCell>{visit.status}</TableCell>
+                    <TableCell data-label="Referred By">{visit.referredBy?.name || 'N/A'}</TableCell>
+                    <TableCell data-label="Date">{new Date(visit.visitDate).toLocaleString()}</TableCell>
+                    <TableCell data-label="Status">
+                      <span className="pv-status">{visit.status}</span>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -126,11 +144,12 @@ const BASE_URL = process.env.REACT_APP_BASE_URL;
         </Box>
       ) : (
         !loading && (
-          <Typography sx={{ mt: 3, fontStyle: 'italic', color: 'gray' }}>
+          <Typography className="pv-empty">
             No visits found or no data available.
           </Typography>
         )
       )}
+      </div>
 
       <ToastContainer position="top-right" autoClose={3000} />
     </Container>

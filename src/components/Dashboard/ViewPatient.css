@@ -1,76 +1,330 @@
-.view-patient-container {
-  max-width: 800px;
-  margin-top: -1%;
-  padding: 20px;
+/* ViewPatient page: matches the receptionist dashboard sidebar.
+   All classes use the "vp-" prefix. The dialog renders outside the page
+   wrapper (MUI portal), so its classes are written without a parent selector. */
+
+/* ---------- Design tokens ---------- */
+.vp-page,
+.vp-dialog {
+  --vp-primary: #087f5b;
+  --vp-primary-dark: #064e3b;
+  --vp-primary-light: #e5f4ee;
+  --vp-text: #243b36;
+  --vp-muted: #6b7c76;            /* darkened from #84928d: passes WCAG AA on white */
+  --vp-border: #e7eeea;
+  --vp-radius: 14px;
+  --vp-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* fluid spacing: scales smoothly between mobile and desktop */
+  --vp-gutter: clamp(12px, 3vw, 24px);
+  --vp-cell-x: clamp(8px, 1.6vw, 16px);
+
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--vp-text);
 }
 
-.search-bar {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
+/* FIX: Container uses disableGutters, so on phones the cards touched the screen
+   edges. Doubled class beats MUI's single emotion class regardless of load order. */
+.vp-page.MuiContainer-root {
+  padding-inline: var(--vp-gutter);
+  padding-block: clamp(12px, 2.5vw, 24px);
+  box-sizing: border-box;
+  min-width: 0;                    /* lets the page shrink inside a flex dashboard layout */
 }
 
-.search-bar input {
-  flex: 1;
-  padding: 8px;
-  font-size: 1rem;
+.vp-page .MuiTypography-root,
+.vp-dialog .MuiTypography-root,
+.vp-page .MuiTableCell-root,
+.vp-page .MuiInputBase-root,
+.vp-page .MuiInputLabel-root {
+  font-family: inherit;
 }
 
-.search-bar button {
-  padding: 8px 16px;
-  font-size: 1rem;
-  cursor: pointer;
+/* ---------- Header ---------- */
+.vp-header {
+  margin-bottom: clamp(14px, 2vw, 20px);
 }
 
-.patient-list {
-  margin-top: 20px;
+.vp-page .vp-title {
+  font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem);   /* fluid type instead of 22px + media override */
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--vp-text);
 }
 
-.patient-card {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 15px;
-  background: #f9f9f9;
-  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+.vp-page .vp-subtitle {
+  margin-top: 4px;
+  font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.875rem);
+  color: var(--vp-muted);
+  max-width: 60ch;                  /* keeps line length readable on wide screens */
 }
 
-.patient-card h4 {
-  margin-bottom: 10px;
+/* ---------- Cards ---------- */
+.vp-card {
+  background: #ffffff;
+  border: 1px solid var(--vp-border);
+  border-radius: var(--vp-radius);
 }
 
-.patient-card p {
-  margin: 4px 0;
+.vp-page .vp-card.MuiPaper-root {
+  box-shadow: 0 1px 2px rgba(8, 127, 91, 0.04), 0 4px 14px rgba(8, 127, 91, 0.06);
+  border-radius: var(--vp-radius);
 }
 
-.loading {
-  font-style: italic;
-  color: gray;
-}
-.search-bar {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
+.vp-search-card {
+  padding: clamp(12px, 2vw, 18px) clamp(12px, 2.4vw, 20px);
+  margin-bottom: clamp(14px, 2vw, 20px);
 }
 
-.search-input-wrapper {
-  position: relative;
-  width: 300px;
+/* ---------- Search field ---------- */
+.vp-search .MuiOutlinedInput-root {
+  border-radius: 10px;
+  background: #ffffff;
+  transition: box-shadow 0.2s var(--vp-ease);
 }
 
-.search-input-wrapper input {
-  width: 100%;
-  padding: 10px 40px 10px 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 16px;
+.vp-search .MuiOutlinedInput-notchedOutline {
+  border-color: var(--vp-border);
 }
 
-.search-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #555;
-  cursor: pointer;
+.vp-search .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: var(--vp-primary);
+}
+
+.vp-search .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--vp-primary);
+  border-width: 2px;
+}
+
+/* soft focus halo: modern focus affordance */
+.vp-search .MuiOutlinedInput-root.Mui-focused {
+  box-shadow: 0 0 0 4px rgba(8, 127, 91, 0.12);
+}
+
+.vp-search .MuiInputLabel-root.Mui-focused {
+  color: var(--vp-primary);
+}
+
+.vp-search .MuiIconButton-root {
+  color: var(--vp-primary);
+}
+
+/* FIX: long label ("Search by Patient ID, Name or Aadhaar") was clipped on ~320px phones */
+.vp-search .MuiInputLabel-root {
+  max-width: calc(100% - 56px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Table ---------- */
+/* FIX: scroll container. Horizontal scroll is the safe fallback on narrow tablets,
+   and a max-height lets the header stick while rows scroll. */
+.vp-table-wrap.MuiTableContainer-root {
+  overflow: auto;
+  max-height: min(72vh, 760px);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.vp-table.MuiTable-root {
+  min-width: 340px;                 /* mobile: 5 columns never crush below this */
+}
+
+@media (min-width: 600px) {
+  .vp-table.MuiTable-root {
+    min-width: 720px;               /* tablet/desktop: 8 columns scroll instead of squashing */
+  }
+}
+
+.vp-table .MuiTableHead-root .MuiTableCell-root {
+  position: sticky;                 /* header stays visible while scrolling */
+  top: 0;
+  z-index: 2;
+  background: var(--vp-primary-dark);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: none;
+  white-space: nowrap;
+}
+
+.vp-table .MuiTableCell-root {
+  padding-inline: var(--vp-cell-x);
+}
+
+.vp-table .MuiTableBody-root .MuiTableCell-root {
+  font-size: 13px;
+  color: var(--vp-text);
+  border-bottom: 1px solid var(--vp-border);
+  font-variant-numeric: tabular-nums;   /* aligned digits for IDs / phone numbers */
+}
+
+/* column hints (nth-child works for both the 8-column and 5-column layouts) */
+.vp-table .vp-row > td:nth-child(1),
+.vp-table .vp-row > td:nth-child(2) {
+  white-space: nowrap;              /* Sr. No. and Patient ID never wrap */
+}
+
+.vp-table .vp-row > td:nth-child(3) {
+  min-width: 120px;
+  overflow-wrap: anywhere;          /* long names wrap instead of stretching the table */
+}
+
+.vp-table .vp-row {
+  transition: background-color 0.15s var(--vp-ease);
+}
+
+.vp-table .vp-row:hover {
+  background: var(--vp-primary-light);
+}
+
+/* The hidden expandable detail row must never add visible height/borders */
+.vp-table .vp-detail-row .MuiTableCell-root {
+  padding: 0;
+  border: none;
+}
+
+.vp-expand {
+  padding: 12px 16px;
+  background: var(--vp-primary-light);
+  border-bottom: 1px solid var(--vp-border);
+}
+
+.vp-more-btn.MuiIconButton-root {
+  color: var(--vp-primary);
+  transition: background-color 0.15s var(--vp-ease);
+}
+
+.vp-more-btn.MuiIconButton-root:hover {
+  background: var(--vp-primary-light);
+}
+
+/* ---------- Status pill ---------- */
+.vp-status {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.vp-status-active {
+  background: var(--vp-primary-light);
+  color: var(--vp-primary);
+}
+
+.vp-status-discharged {
+  background: #eef1f0;
+  color: #5d6b64;
+}
+
+/* ---------- Keyboard focus (accessibility) ---------- */
+.vp-page .MuiIconButton-root:focus-visible,
+.vp-dialog .MuiButton-root:focus-visible {
+  outline: 2px solid var(--vp-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Dialog ---------- */
+.vp-dialog.MuiPaper-root {
+  border-radius: 16px;
+}
+
+.vp-dialog .vp-dialog-title.MuiDialogTitle-root {
+  background: var(--vp-primary-dark);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 14px clamp(16px, 3vw, 24px);
+}
+
+.vp-dialog .MuiDialogContent-root {
+  border-color: var(--vp-border);
+  padding: 16px clamp(16px, 3vw, 24px);
+  overflow-wrap: anywhere;          /* long emails / addresses can't push the dialog wider */
+}
+
+.vp-dialog .MuiDialogContent-root .MuiTypography-root {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.vp-dialog .vp-section-title.MuiTypography-root {
+  margin-top: 18px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--vp-border);
+  color: var(--vp-primary-dark);
+}
+
+/* Visit card: single column on phones, auto-fits 2 columns once the dialog is wide enough */
+.vp-visit-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2px 16px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #f9fcfa;
+  border: 1px solid var(--vp-border);
+  border-left: 4px solid var(--vp-primary);
+  border-radius: 10px;
+}
+
+.vp-dialog .vp-visit-card .MuiTypography-root {
+  margin-bottom: 0;                 /* grid gap replaces per-line margins */
+}
+
+.vp-visit-card > :first-child {
+  grid-column: 1 / -1;              /* "Visit #n" heading spans the full card width */
+  margin-bottom: 4px;
+}
+
+.vp-dialog .MuiDialogContent-root ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.vp-dialog .vp-close-btn.MuiButton-root {
+  color: var(--vp-primary);
+  font-weight: 600;
+  text-transform: none;
+}
+
+.vp-dialog .vp-close-btn.MuiButton-root:hover {
+  background: var(--vp-primary-light);
+}
+
+/* ---------- Mobile (≤ 600px) ---------- */
+@media (max-width: 600px) {
+  .vp-table .MuiTableCell-root {
+    padding-block: 10px;
+  }
+
+  /* FIX: MUI's default 32px dialog margin wasted width on phones.
+     Use the real Paper class so this overrides MUI without !important. */
+  .vp-dialog.MuiDialog-paper {
+    margin: 12px;
+    width: calc(100% - 24px);
+    max-width: none;
+    max-height: calc(100% - 24px);
+  }
+}
+
+/* ---------- Large screens ---------- */
+@media (min-width: 1200px) {
+  .vp-table .MuiTableCell-root {
+    padding-block: 14px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .vp-page *,
+  .vp-dialog * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

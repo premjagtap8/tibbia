@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import './AnesthesiaForm.css';
 
 const AnesthesiaForm = () => {
   const BASE_URL = process.env.REACT_APP_BASE_URL;
@@ -221,142 +222,164 @@ const AnesthesiaForm = () => {
   };
 
   return (
-    <div
-      style={{
-        maxWidth: 600,
-        margin: '2rem auto',
-        padding: '2rem',
-        background: '#f5f5f5',
-        borderRadius: '10px'
-      }}
-    >
-      <h2>Anesthesia Record (Independent)</h2>
+    <div className="af-page">
+      <div className="af-card">
+        <div className="af-card-head">
+          <h2 className="af-title">Anesthesia Record (Independent)</h2>
+          <p className="af-subtitle">Record anesthesia details for a patient procedure</p>
+        </div>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1rem'
-        }}
-      >
-        <select
-          name="patientId"
-          value={form.patientId}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Select Patient</option>
-          {patients.map(p => (
-            <option key={p._id} value={p._id}>
-              {p.fullName}
-            </option>
-          ))}
-        </select>
+        <form className="af-form" onSubmit={handleSubmit}>
+          <div className="af-field">
+            <label className="af-label" htmlFor="af-patientId">Patient</label>
+            <select
+              id="af-patientId"
+              className="af-control"
+              name="patientId"
+              value={form.patientId}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Patient</option>
+              {patients.map(p => (
+                <option key={p._id} value={p._id}>
+                  {p.fullName}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        {form.patientId && (
-          <select
-            name="ipdAdmissionId"
-            value={form.ipdAdmissionId}
-            onChange={handleChange}
-          >
-            <option value="">Select Admission</option>
-            {ipdAdmissions.map(a => (
-              <option key={a._id} value={a._id}>
-                {a.wardId?.name}
-              </option>
-            ))}
-          </select>
-        )}
+          {form.patientId && (
+            <div className="af-field">
+              <label className="af-label" htmlFor="af-ipdAdmissionId">Admission</label>
+              <select
+                id="af-ipdAdmissionId"
+                className="af-control"
+                name="ipdAdmissionId"
+                value={form.ipdAdmissionId}
+                onChange={handleChange}
+              >
+                <option value="">Select Admission</option>
+                {ipdAdmissions.map(a => (
+                  <option key={a._id} value={a._id}>
+                    {a.wardId?.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-        <select
-          name="procedureType"
-          value={form.procedureType}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Select Procedure Type</option>
-          <option value="OT">OT</option>
-          <option value="Labour Room">Labour Room</option>
-        </select>
+          <div className="af-field">
+            <label className="af-label" htmlFor="af-procedureType">Procedure Type</label>
+            <select
+              id="af-procedureType"
+              className="af-control"
+              name="procedureType"
+              value={form.procedureType}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Procedure Type</option>
+              <option value="OT">OT</option>
+              <option value="Labour Room">Labour Room</option>
+            </select>
+          </div>
 
-        <select
-          name="anestheticId"
-          value={form.anestheticId}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Select Anesthetist</option>
-          {doctors.map(doc => (
-            <option key={doc._id} value={doc._id}>
-              {doc.userId?.name}
-            </option>
-          ))}
-        </select>
+          <div className="af-field">
+            <label className="af-label" htmlFor="af-anestheticId">Anesthetist</label>
+            <select
+              id="af-anestheticId"
+              className="af-control"
+              name="anestheticId"
+              value={form.anestheticId}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Anesthetist</option>
+              {doctors.map(doc => (
+                <option key={doc._id} value={doc._id}>
+                  {doc.userId?.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <input
-          name="anesthesiaName"
-          value={form.anesthesiaName}
-          onChange={handleChange}
-          placeholder="Anesthesia Name"
-          required
-        />
+          <div className="af-field">
+            <label className="af-label" htmlFor="af-anesthesiaName">Anesthesia Name</label>
+            <input
+              id="af-anesthesiaName"
+              className="af-control"
+              name="anesthesiaName"
+              value={form.anesthesiaName}
+              onChange={handleChange}
+              placeholder="Anesthesia Name"
+              required
+            />
+          </div>
 
-        <select
-          name="anesthesiaType"
-          value={form.anesthesiaType}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Select Type</option>
-          <option value="General">General</option>
-          <option value="Local">Local</option>
-          <option value="Epidural">Epidural</option>
-        </select>
+          <div className="af-field">
+            <label className="af-label" htmlFor="af-anesthesiaType">Anesthesia Type</label>
+            <select
+              id="af-anesthesiaType"
+              className="af-control"
+              name="anesthesiaType"
+              value={form.anesthesiaType}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Type</option>
+              <option value="General">General</option>
+              <option value="Local">Local</option>
+              <option value="Epidural">Epidural</option>
+            </select>
+          </div>
 
-        <input
-          type="datetime-local"
-          name="induceTime"
-          value={form.induceTime}
-          onChange={handleChange}
-        />
+          <div className="af-field">
+            <label className="af-label" htmlFor="af-induceTime">Induce Time</label>
+            <input
+              id="af-induceTime"
+              className="af-control"
+              type="datetime-local"
+              name="induceTime"
+              value={form.induceTime}
+              onChange={handleChange}
+            />
+          </div>
 
-        <input
-          type="datetime-local"
-          name="endTime"
-          value={form.endTime}
-          onChange={handleChange}
-        />
+          <div className="af-field">
+            <label className="af-label" htmlFor="af-endTime">End Time</label>
+            <input
+              id="af-endTime"
+              className="af-control"
+              type="datetime-local"
+              name="endTime"
+              value={form.endTime}
+              onChange={handleChange}
+            />
+          </div>
 
-        <textarea
-          name="medicinesUsedText"
-          value={form.medicinesUsedText}
-          onChange={handleChange}
-          placeholder="Medicines used"
-        />
+          <div className="af-field af-field-full">
+            <label className="af-label" htmlFor="af-medicinesUsedText">Medicines Used</label>
+            <textarea
+              id="af-medicinesUsedText"
+              className="af-control af-textarea"
+              name="medicinesUsedText"
+              value={form.medicinesUsedText}
+              onChange={handleChange}
+              placeholder="Medicines used"
+            />
+          </div>
 
-        <button
-          type="submit"
-          style={{
-            padding: '10px',
-            background: 'green',
-            color: '#fff',
-            border: 'none'
-          }}
-        >
-          Save Record
-        </button>
-      </form>
-
-      <button
-        onClick={handlePrint}
-        style={{
-          marginTop: '1rem',
-          padding: '10px'
-        }}
-      >
-        Print
-      </button>
+          <div className="af-actions">
+            <button type="submit" className="af-btn af-btn-primary">
+              Save Record
+            </button>
+            <button type="button" onClick={handlePrint} className="af-btn af-btn-outline">
+              Print
+            </button>
+          </div>
+        </form>
+      </div>
 
       <ToastContainer />
     </div>

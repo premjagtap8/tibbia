@@ -1,170 +1,52 @@
-// // Login.jsx
-// import React, { useState, useEffect } from 'react';
-// import './Login.css';
-
-// import { useNavigate } from 'react-router-dom';
-// import { Link } from "react-router-dom";
-// import { FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
-// import { toast, ToastContainer } from 'react-toastify';
-// import 'react-toastify/dist/ReactToastify.css';
-// import axios from 'axios';
-
-// const Login = () => {
-//   const [email, setEmail] = useState('');
-//   const [password, setPassword] = useState('');
-//   const [showPassword, setShowPassword] = useState(false);
-//   const navigate = useNavigate();
-  
-// const BASE_URL = process.env.REACT_APP_BASE_URL;
-
-//   // useEffect(() => {
-//   //   if (jwt && user) {
-//   //     if (user.role === "ADMIN") navigate("/admin-dashboard");
-//   //     else if (user.designation === "Receptionist") navigate("/receptionist-dashboard");
-//   //     else if (user.role === "DOCTOR") navigate("/doctor-dashboard");
-//   //     else if (user.designation === "Head Nurse") navigate("/nurse-dashboard");
-//   //     else if (user.designation === "Inventory Manager") navigate("/inventoryManager-dashboard");
-//   //     else toast.error("Unknown role, cannot navigate", { position: "top-center", autoClose: 4000 });
-//   //   }
-//   // }, [jwt, user, navigate]);
-
-//  const handleSubmit = async (e) => {
-//   e.preventDefault();
-//   try {
-//     const response = await axios.post(`${BASE_URL}/api/auth/login`, {
-//       email,
-//       password,
-//     });
-
-//     const { token, user, staff } = response.data;
-
-//     // Save token and user in localStorage
-//     localStorage.setItem("jwt", token);
-//     localStorage.setItem("user", JSON.stringify(user));
-//     localStorage.setItem("staff", JSON.stringify(staff));
-//     console.log("Stored User:", JSON.parse(localStorage.getItem("user")))
-//     // Navigate based on role/designation
-//     if (user.role === "ADMIN") navigate("/admin-dashboard");
-//     else if (user.designation === "Receptionist") navigate("/receptionist-dashboard");
-//     else if (user.role === "DOCTOR") navigate("/doctor-dashboard");
-//     else if (user.designation === "Metron") navigate("/nurse-dashboard");
-//     else if (user.designation === "O.T. Attendant") navigate("/nurse-dashboard");
-//      else if (user.designation === "Pathologist") navigate("/lab-dashboard")
-//     else if (user.role === "PATIENT") navigate("/patient-dashboard")
-//     else if (user.designation === "Pharmacists") navigate("/inventoryManager-dashboard");
-//   else if (user.designation === "Sonography Assist") navigate("/sonography-dashboard");
-//     // else if (user.designation === "Sonography Assist") navigate("/sonography-dashboard");
-//     else toast.error("Unknown role, cannot navigate", { position: "top-center", autoClose: 4000 });
-
-//   } catch (err) {
-//     console.error("Login error:", err.response?.data || err.message);
-//     toast.error(err.response?.data?.message || "Invalid email or password");
-//     navigate("/somewhere");
-//   }
-// };
-
-
-//   return (
-//     <div className="hospital-login-container">
-//       <ToastContainer />
-//   <div className="hospital-left">
-//   <div className="logo-container">
-//     <img src="/images/logo2.png" alt="Care Cure Logo" className="hospital-logo" />
-//     <span className="logo-text">CareCure Hospital</span> {/* ⬅️ Hospital name */}
-//   </div>
-
-//   {/* 🔁 Restore this blur overlay */}
-//   <div className="overlay-text"></div>
-
-//   <div className="left-heading">
-//     <h1>Centers of</h1>
-//     <h3 className="excellence-text">
-//       E<span className="black-x">x</span>cellence
-//     </h3>
-//     <p>
-//       Empowering Healthcare, Saving Lives.
-//       Your Health, Our Mission.
-//       Dedicated to Patient-Centered Excellence.
-//     </p>
-//   </div>
-// </div>
-
-
-
-//       <div className="hospital-right">
-//         <form onSubmit={handleSubmit}>
-//           <div className="welcome-section">
-//             <FaLock className="lock-icon" />
-//             <h2>Welcome</h2>
-//           </div>
-//           <input
-//             type="email"
-//             placeholder="Email address"
-//             value={email}
-//             onChange={(e) => setEmail(e.target.value)}
-//             required
-//           />
-//           <div className="password-wrapper">
-//             <input
-//               type={showPassword ? 'text' : 'password'}
-//               placeholder="Password"
-//               value={password}
-//               onChange={(e) => setPassword(e.target.value)}
-//               required
-//             />
-//             <span onClick={() => setShowPassword(!showPassword)} className="password-toggle">
-//               {showPassword ? <FaEyeSlash /> : <FaEye />}
-//             </span>
-//           </div>
-         
-//           <button className='button' type="submit">Login</button>
-//           <div
-//   style={{
-//     marginTop: "20px",
-//     textAlign: "center"
-//   }}
-// >
-
-//   <p>
-
-//     New Patient?
-
-//     <Link
-//       to="/patient-register"
-//       style={{
-//         marginLeft: "5px",
-//         color: "blue",
-//         fontWeight: "bold"
-//       }}
-//     >
-//       Register Here
-//     </Link>
-
-//   </p>
-
-// </div>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Login;
-
-
-
 import React, { useState } from "react";
 import "./Login.css";
 import { useNavigate, Link } from "react-router-dom";
-import { FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
+import {
+  FaEye,
+  FaEyeSlash,
+  FaPlus,
+  FaUserMd,
+  FaUserInjured,
+  FaUserNurse,
+  FaFlask,
+  FaPills,
+  FaClipboardList,
+  FaBed,
+  FaCalendarCheck,
+  FaFileInvoiceDollar,
+  FaLock,
+} from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
+
+// Image is served from public/images/LoginPage.png (no import needed)
+const HOSPITAL_BG = `${process.env.PUBLIC_URL}/images/LoginPage.png`;
+
+// UI-only data (no effect on login logic)
+const MODULES = [
+  { name: "Patients, OPD and IPD", icon: <FaBed /> },
+  { name: "Appointments", icon: <FaCalendarCheck /> },
+  { name: "Doctors and Nurses", icon: <FaUserMd /> },
+  { name: "Laboratory", icon: <FaFlask /> },
+  { name: "Pharmacy", icon: <FaPills /> },
+  { name: "Billing", icon: <FaFileInvoiceDollar /> },
+];
+
+const ROLES = [
+  { name: "Doctor", icon: <FaUserMd /> },
+  { name: "Patient", icon: <FaUserInjured /> },
+  { name: "Nurse", icon: <FaUserNurse /> },
+  { name: "Lab", icon: <FaFlask /> },
+  { name: "Pharmacy", icon: <FaPills /> },
+  { name: "Reception", icon: <FaClipboardList /> },
+];
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState(""); // UI-only highlight
 
   const navigate = useNavigate();
   const BASE_URL = process.env.REACT_APP_BASE_URL;
@@ -208,11 +90,8 @@ const Login = () => {
         navigate("/inventoryManager-dashboard");
       else if (user.designation === "Sonography Assist")
         navigate("/sonography-dashboard");
-
       else if (user.designation === "Radiology")
-  navigate("/radiology-dashboard");
-
-      
+        navigate("/radiology-dashboard");
       else {
         toast.error("Unknown Role");
       }
@@ -225,216 +104,216 @@ const Login = () => {
     }
   };
 
-
   const handleDesignationClick = (role) => {
-  switch (role) {
-    case "Doctor":
-      setEmail("doctor@gmail.com");
-      setPassword("123456");
-      break;
+    setSelectedRole(role); // UI-only
 
-    case "Patient":
-      setEmail("patient@gmail.com");
-      setPassword("123456");
-      break;
+    switch (role) {
+      case "Doctor":
+        setEmail("doctor@gmail.com");
+        setPassword("123456");
+        break;
 
-    case "Nurse":
-      setEmail("nurse@gmail.com");
-      setPassword("123456");
-      break;
+      case "Patient":
+        setEmail("patient@gmail.com");
+        setPassword("123456");
+        break;
 
-    case "Lab":
-      setEmail("lab@gmail.com");
-      setPassword("123456");
-      break;
+      case "Nurse":
+        setEmail("nurse@gmail.com");
+        setPassword("123456");
+        break;
 
-    case "Pharmacy":
-      setEmail("pharmacy@gmail.com");
-      setPassword("123456");
-      break;
+      case "Lab":
+        setEmail("lab@gmail.com");
+        setPassword("123456");
+        break;
 
-    case "Reception":
-      setEmail("reception@gmail.com");
-      setPassword("123456");
-      break;
+      case "Pharmacy":
+        setEmail("pharmacy@gmail.com");
+        setPassword("123456");
+        break;
 
-    default:
-      break;
-  }
-};
+      case "Reception":
+        setEmail("reception@gmail.com");
+        setPassword("123456");
+        break;
+
+      default:
+        break;
+    }
+  };
 
   return (
-    <div className="login-page">
-      <ToastContainer />
-
-      <div className="overlay"></div>
-
-      {/* Logo */}
-      {/* <div className="top-logo">
+    <div className="hms-login-page">
+      {/* Left: HMS brand panel with hospital photo */}
+      <section className="hms-login-brand">
+        {/* Decorative background photo from /public/images */}
         <img
-          src="/images/logo2.png"
-          alt="logo"
+          className="hms-login-bg"
+          src={HOSPITAL_BG}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          draggable={false}
         />
-        <h2>CareCure Hospital</h2>
-      </div> */}
 
-      {/* Welcome */}
-      <div className="welcome-text">
-        <h1>Welcome to CareCure Hospital</h1>
-        <p>Dedicated to Your Health</p>
-      </div>
-
-      {/* Quote */}
-      <div className="quote-box">
-        <h2>
-          YOUR DEDICATION TODAY
-          <br />
-          BRINGS HEALTH AND HOPE
-          <br />
-          TO TOMORROW.
-        </h2>
-
-        <p>
-          Every life you touch makes a
-          difference.
-        </p>
-      </div>
-
-      {/* Login Card */}
-      <div className="login-card">
-        <form onSubmit={handleSubmit}>
-          <div className="login-heading">
-            <FaLock className="lock-icon" />
-            <h2>Login</h2>
+        <div className="hms-login-logo">
+          <div className="hms-login-logo-mark">
+            <FaPlus />
           </div>
-
-          <input
-            type="email"
-            placeholder="Email or Staff ID"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-            required
-          />
-
-          <div className="password-wrapper">
-            <input
-              type={
-                showPassword
-                  ? "text"
-                  : "password"
-              }
-              placeholder="Password"
-              value={password}
-              onChange={(e) =>
-                setPassword(
-                  e.target.value
-                )
-              }
-              required
-            />
-
-            <span
-              className="password-toggle"
-              onClick={() =>
-                setShowPassword(
-                  !showPassword
-                )
-              }
-            >
-              {showPassword ? (
-                <FaEyeSlash />
-              ) : (
-                <FaEye />
-              )}
-            </span>
+          <div className="hms-login-logo-text">
+            <strong>CareCure Hospital</strong>
+            <span>Dedicated to Your Health</span>
           </div>
+        </div>
 
-          <button
-            className="login-btn"
-            type="submit"
+        <div className="hms-login-brand-body">
+          <span className="hms-login-badge">HMS PORTAL</span>
+          <h1>Hospital Management System</h1>
+          <p>
+            Doctors, nurses, reception, lab, pharmacy and
+            patients all sign in here, each to their own
+            workspace.
+          </p>
+
+          <svg
+            className="hms-login-ecg"
+            viewBox="0 0 600 56"
+            preserveAspectRatio="none"
+            aria-hidden="true"
           >
-            Login
-          </button>
+            <path d="M0 30H170L190 30L206 6L228 52L246 18L262 30H600" />
+          </svg>
 
-
-{/* Designation Cards */}<div className="designation-grid">
-
-  <div
-    className="designation-card"
-    onClick={() => handleDesignationClick("Doctor")}
-  >
-    <span>👨‍⚕️</span>
-    <p>Doctor</p>
-  </div>
-
-  <div
-    className="designation-card"
-    onClick={() => handleDesignationClick("Patient")}
-  >
-    <span>🛏️</span>
-    <p>Patient</p>
-  </div>
-
-  <div
-    className="designation-card"
-    onClick={() => handleDesignationClick("Nurse")}
-  >
-    <span>👩‍⚕️</span>
-    <p>Nurse</p>
-  </div>
-
-  <div
-    className="designation-card"
-    onClick={() => handleDesignationClick("Lab")}
-  >
-    <span>🧪</span>
-    <p>Lab</p>
-  </div>
-
-  <div
-    className="designation-card"
-    onClick={() => handleDesignationClick("Pharmacy")}
-  >
-    <span>💊</span>
-    <p>Pharmacy</p>
-  </div>
-
-  <div
-    className="designation-card"
-    onClick={() => handleDesignationClick("Reception")}
-  >
-    <span>📋</span>
-    <p>Reception</p>
-  </div>
-
-</div>
-
-          {/* Bottom Links */}
-          <div className="bottom-links">
-
-            <Link
-              to="/patient-register"
-              className="register-link"
-            >
-              Register Patient
-            </Link>
-
-            <Link
-              to="/forgot-password"
-              className="forgot-link"
-            >
-              Forgot Password?
-            </Link>
-
+          <div className="hms-login-modules">
+            {MODULES.map((m) => (
+              <div className="hms-login-module" key={m.name}>
+                <span className="hms-login-module-icon" aria-hidden="true">
+                  {m.icon}
+                </span>
+                <span>{m.name}</span>
+              </div>
+            ))}
           </div>
-        </form>
-      </div>
+        </div>
 
-      <div className="footer-links">
-        Terms & Conditions | Privacy Policy
-      </div>
+        <p className="hms-login-brand-note">
+          Authorised users only. Patient data is protected and
+          all access is logged.
+        </p>
+      </section>
+
+      {/* Right: Login card */}
+      <section className="hms-login-panel">
+        <div className="hms-login-card">
+          <form onSubmit={handleSubmit}>
+            <div className="hms-login-heading">
+              <span className="hms-login-heading-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12h4l2-6 4 12 2-6h6" />
+                </svg>
+              </span>
+              <div>
+                <h2>HMS Login</h2>
+                <p>Sign in to your workspace</p>
+              </div>
+            </div>
+
+            <div className="hms-login-field">
+              <label htmlFor="hms-login-email">
+                Email or Staff ID
+              </label>
+              <input
+                id="hms-login-email"
+                type="email"
+                placeholder="Email or Staff ID"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="hms-login-field">
+              <label htmlFor="hms-login-password">
+                Password
+              </label>
+              <div className="hms-login-password">
+                <input
+                  id="hms-login-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="hms-login-toggle"
+                  aria-label="Show or hide password"
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+            </div>
+
+            <button className="hms-login-btn" type="submit">
+              Login
+            </button>
+
+            <div className="hms-login-secure">
+              <FaLock aria-hidden="true" />
+              <span>Secure, encrypted session</span>
+            </div>
+
+            <div className="hms-login-divider">
+              <span>Quick select your role</span>
+            </div>
+
+            {/* Designation Cards */}
+            <div className="hms-login-roles">
+              {ROLES.map((r) => (
+                <button
+                  type="button"
+                  className={`hms-login-role${
+                    selectedRole === r.name ? " is-active" : ""
+                  }`}
+                  key={r.name}
+                  aria-pressed={selectedRole === r.name}
+                  onClick={() => handleDesignationClick(r.name)}
+                >
+                  <span className="hms-login-role-icon" aria-hidden="true">
+                    {r.icon}
+                  </span>
+                  <span>{r.name}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Bottom Links */}
+            <div className="hms-login-links">
+              <Link to="/patient-register" className="hms-login-link">
+                Register Patient
+              </Link>
+
+              <Link to="/forgot-password" className="hms-login-link">
+                Forgot Password?
+              </Link>
+            </div>
+          </form>
+        </div>
+
+        <div className="hms-login-footer">
+          Terms & Conditions | Privacy Policy
+        </div>
+      </section>
+
+      {/* Kept last so it never takes a grid cell */}
+      <ToastContainer />
     </div>
   );
 };
