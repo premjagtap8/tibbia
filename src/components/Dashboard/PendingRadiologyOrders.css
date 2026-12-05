@@ -1,0 +1,321 @@
+/* All classes use the "pro-" prefix so they never clash with other pages.
+   Colours match RadioLogyDashboard.css / ReceptionistDashboard.css */
+
+.pro-wrapper {
+  --pro-primary: #087f5b;
+  --pro-primary-dark: #064e3b;
+  --pro-primary-light: #e5f4ee;
+  --pro-main-bg: #f4f8f6;
+  --pro-surface: #ffffff;
+  --pro-text-dark: #243b36;
+  --pro-text-muted: #62736d; /* darker for readable contrast */
+  --pro-border: #e7eeea;
+  --pro-radius: 14px;
+  --pro-shadow: 0 1px 2px rgba(6, 78, 59, 0.05), 0 8px 24px rgba(6, 78, 59, 0.06);
+
+  /* layout responds to the space this page really has, not the screen width */
+  container: pro / inline-size;
+
+  width: 100%;
+  min-width: 0; /* lets the page shrink inside a flex/grid dashboard */
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: var(--pro-text-dark);
+}
+
+.pro-wrapper *,
+.pro-wrapper *::before,
+.pro-wrapper *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+.pro-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pro-header h2 {
+  margin: 0;
+  font-size: clamp(1.125rem, 0.95rem + 1cqi, 1.5rem); /* fluid type */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--pro-text-dark);
+}
+
+.pro-count {
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pro-primary-dark);
+  background: var(--pro-primary-light);
+  border-radius: 999px;
+}
+
+/* ---------- Table (desktop) ---------- */
+.pro-table-container {
+  position: relative; /* anchors the visually hidden thead */
+  width: 100%;
+  overflow-x: auto;
+  background: var(--pro-surface);
+  border: 1px solid var(--pro-border);
+  border-radius: var(--pro-radius);
+  box-shadow: var(--pro-shadow);
+}
+
+.pro-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.pro-table thead th {
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--pro-primary-dark);
+}
+
+.pro-table tbody td {
+  padding: 14px 18px;
+  vertical-align: middle;
+  overflow-wrap: anywhere; /* long names or test types wrap */
+  color: var(--pro-text-dark);
+  border-bottom: 1px solid var(--pro-border);
+}
+
+.pro-table tbody tr {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pro-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* higher specificity than ".pro-table tbody td", so no !important */
+.pro-table tbody td.pro-empty {
+  padding: 40px 18px;
+  text-align: center;
+  color: var(--pro-text-muted);
+}
+
+/* ---------- Status badge ---------- */
+.pro-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  color: #8a5a00;
+  background: #fff4d6;
+  border-radius: 999px;
+}
+
+.pro-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pro-status-completed,
+.pro-status-done {
+  color: var(--pro-primary-dark);
+  background: var(--pro-primary-light);
+}
+
+.pro-status-cancelled,
+.pro-status-rejected {
+  color: #b42318;
+  background: #fde8e8;
+}
+
+/* ---------- Button ---------- */
+.pro-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--pro-primary);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.pro-btn:active {
+  transform: scale(0.97);
+}
+
+.pro-btn:focus-visible {
+  outline: 3px solid var(--pro-primary);
+  outline-offset: 2px;
+}
+
+/* hover effects only on devices that can really hover */
+@media (hover: hover) {
+  .pro-table tbody tr:hover {
+    background: var(--pro-main-bg);
+  }
+
+  .pro-table tbody tr.pro-empty-row:hover {
+    background: transparent;
+  }
+
+  .pro-btn:hover {
+    background: var(--pro-primary-dark);
+    box-shadow: 0 4px 12px rgba(6, 78, 59, 0.22);
+  }
+}
+
+/* ---------- Narrow desktop / large tablet: tighter table ---------- */
+@container pro (max-width: 900px) {
+  .pro-table thead th,
+  .pro-table tbody td {
+    padding-inline: 12px;
+  }
+}
+
+/* ---------- Tablet and mobile: rows become cards ---------- */
+@container pro (max-width: 720px) {
+  .pro-table-container {
+    overflow: visible;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .pro-table,
+  .pro-table tr,
+  .pro-table td {
+    display: block;
+  }
+
+  .pro-table thead {
+    /* hidden visually, kept for screen readers */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* two cards per row on tablet, one on mobile, with no extra breakpoint */
+  .pro-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 12px;
+  }
+
+  .pro-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 6px 16px 14px;
+    background: var(--pro-surface);
+    border: 1px solid var(--pro-border);
+    border-radius: var(--pro-radius);
+    box-shadow: var(--pro-shadow);
+  }
+
+  .pro-table tbody tr.pro-empty-row {
+    grid-column: 1 / -1;
+    padding-bottom: 6px;
+  }
+
+  .pro-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 0;
+    text-align: right;
+  }
+
+  .pro-table tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--pro-text-muted);
+  }
+
+  /* same specificity as the desktop "last row" rule, declared later */
+  .pro-table tbody tr td {
+    border-bottom: 1px solid var(--pro-border);
+  }
+
+  .pro-table tbody tr td:last-child {
+    border-bottom: none;
+  }
+
+  /* full-width action, pinned to the card bottom so cards line up */
+  .pro-table tbody td[data-label="Action"] {
+    margin-top: auto;
+    padding-bottom: 0;
+  }
+
+  .pro-table tbody td[data-label="Action"]::before {
+    content: none;
+  }
+
+  .pro-table tbody td[data-label="Action"] .pro-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .pro-table tbody tr td.pro-empty {
+    justify-content: center;
+    padding: 32px 0;
+    text-align: center;
+    border-bottom: none;
+  }
+
+  .pro-table tbody td.pro-empty::before {
+    content: none;
+  }
+}
+
+@media (hover: hover) {
+  @container pro (max-width: 720px) {
+    .pro-table tbody tr:not(.pro-empty-row):hover {
+      background: var(--pro-surface);
+      border-color: var(--pro-primary);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pro-table tbody tr,
+  .pro-btn {
+    transition: none;
+  }
+
+  .pro-btn:active {
+    transform: none;
+  }
+}

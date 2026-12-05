@@ -1,0 +1,428 @@
+/* All classes use the "vdr-" prefix so they never clash with other pages.
+   Colours match NurseDashboard.css.
+   The dialog and menu render in a portal outside .vdr-page, so the
+   variables are declared on those roots as well.
+
+   Breakpoints (kept in sync with MUI + the JSX):
+     < 600px   phone   -> full-screen dialog, 2-column vitals
+     600-1199  tablet  -> centred dialog, vitals reflow with auto-fit
+     >= 1200   desktop                                                       */
+
+.vdr-page,
+.vdr-dialog,
+.vdr-menu {
+  --vdr-primary: #087f5b;
+  --vdr-primary-dark: #064e3b;
+  --vdr-primary-light: #e5f4ee;
+  --vdr-main-bg: #f4f8f6;
+  --vdr-surface: #ffffff;
+  --vdr-text-dark: #243b36;
+  --vdr-text-muted: #6b7c76;           /* darkened from #84928d for AA contrast */
+  --vdr-border: #e7eeea;
+  --vdr-radius: 14px;
+  --vdr-shadow-hover: 0 6px 20px rgba(6, 40, 30, 0.08);
+  --vdr-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.vdr-page {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-inline: max(clamp(0px, 1vw, 8px), env(safe-area-inset-left));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color: var(--vdr-text-dark);
+  -webkit-text-size-adjust: 100%;
+}
+
+.vdr-page *,
+.vdr-page *::before,
+.vdr-page *::after,
+.vdr-dialog *,
+.vdr-dialog *::before,
+.vdr-dialog *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Page header ---------- */
+.vdr-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 14px);
+  margin-bottom: clamp(14px, 2.5vw, 20px);
+  padding: clamp(14px, 2.5vw, 18px) clamp(14px, 2.5vw, 20px);
+  background: var(--vdr-surface);
+  border: 1px solid var(--vdr-border);
+  border-radius: var(--vdr-radius);
+}
+
+.vdr-header-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--vdr-primary-light);
+  color: var(--vdr-primary);
+  border-radius: 12px;
+}
+
+.vdr-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.vdr-header-text h2 {
+  margin: 0;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);   /* 16px -> 20px fluid */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--vdr-text-dark);
+}
+
+.vdr-header-text p {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--vdr-text-muted);
+}
+
+/* ---------- Empty state ---------- */
+.vdr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(32px, 6vw, 44px) 20px;
+  text-align: center;
+  background: var(--vdr-surface);
+  border: 1px dashed #cfdcd6;
+  border-radius: var(--vdr-radius);
+  color: var(--vdr-text-muted);
+}
+
+.vdr-empty svg {
+  font-size: 30px;
+  color: #a9bdb4;
+}
+
+.vdr-empty p {
+  margin: 0;
+  font-size: 0.875rem;
+  text-wrap: balance;
+}
+
+/* ---------- Patient rows (all-reports view) ---------- */
+.vdr-patient-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px 14px 12px 20px;
+  background: var(--vdr-surface);
+  border: 1px solid var(--vdr-border);
+  border-radius: var(--vdr-radius);
+  transition: box-shadow 0.2s var(--vdr-ease);
+}
+
+.vdr-patient {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;                         /* lets the name truncate instead of pushing the button off-screen */
+}
+
+.vdr-patient-avatar {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--vdr-primary-light);
+  color: var(--vdr-primary);
+  border-radius: 50%;
+}
+
+.vdr-patient-name {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--vdr-text-dark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vdr-page .vdr-icon-btn,
+.vdr-dialog .vdr-icon-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  color: var(--vdr-primary);
+  border: 1px solid var(--vdr-border);
+  border-radius: 10px;
+  background: var(--vdr-surface);
+  transition: background-color 0.15s var(--vdr-ease);
+}
+
+.vdr-page .vdr-icon-btn:focus-visible,
+.vdr-dialog .vdr-icon-btn:focus-visible {
+  outline: 3px solid #7ee0b9;
+  outline-offset: 2px;
+}
+
+.vdr-menu {
+  margin-top: 4px;
+  border: 1px solid var(--vdr-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(6, 40, 30, 0.14);
+}
+
+.vdr-menu .MuiMenuItem-root {
+  min-height: 44px;                     /* comfortable touch target */
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vdr-text-dark);
+}
+
+.vdr-menu .MuiMenuItem-root:hover,
+.vdr-menu .MuiMenuItem-root.Mui-focusVisible {
+  background: var(--vdr-primary-light);
+}
+
+/* ---------- Report cards ---------- */
+.vdr-report-card,
+.vdr-dialog-report {
+  min-width: 0;
+  margin-bottom: 14px;
+  padding: clamp(14px, 2.5vw, 20px);
+  background: var(--vdr-surface);
+  border: 1px solid var(--vdr-border);
+  border-radius: var(--vdr-radius);
+}
+
+.vdr-dialog-report {
+  padding: clamp(12px, 2.5vw, 16px);
+  background: var(--vdr-main-bg);
+  border-radius: 12px;
+}
+
+.vdr-dialog-report:last-child {
+  margin-bottom: 0;
+}
+
+.vdr-report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--vdr-border);
+}
+
+.vdr-report-head h3,
+.vdr-report-head h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--vdr-primary);
+}
+
+.vdr-date {
+  padding: 4px 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--vdr-primary);
+  background: var(--vdr-primary-light);
+  border-radius: 999px;
+}
+
+.vdr-recorded {
+  margin: 0 0 14px;
+  font-size: 0.84375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--vdr-text-dark);
+}
+
+.vdr-recorded strong,
+.vdr-notes strong {
+  font-weight: 600;
+  color: var(--vdr-text-muted);
+}
+
+/* ---------- Vitals ---------- */
+.vdr-vitals {
+  display: grid;
+  /* 4 across when there is room, 2 when tight, 1 on tiny screens - no breakpoints needed */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.vdr-vital {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--vdr-main-bg);
+  border: 1px solid var(--vdr-border);
+  border-radius: 10px;
+}
+
+.vdr-dialog-report .vdr-vital {
+  background: var(--vdr-surface);
+}
+
+.vdr-vital span {
+  font-size: 0.71875rem;
+  font-weight: 500;
+  color: var(--vdr-text-muted);
+}
+
+.vdr-vital strong {
+  min-height: 18px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--vdr-text-dark);
+}
+
+/* ---------- Notes ---------- */
+.vdr-notes p {
+  margin: 0 0 8px;
+  font-size: 0.84375rem;
+  line-height: 1.6;
+  white-space: pre-line;                /* keeps line breaks nurses typed in notes */
+  overflow-wrap: anywhere;
+  color: var(--vdr-text-dark);
+}
+
+.vdr-notes p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Dialog ---------- */
+.vdr-dialog .vdr-dialog-paper {
+  border-radius: var(--vdr-radius);
+  border: 1px solid var(--vdr-border);
+}
+
+/* Full-screen on phones: no rounded corners or outer border */
+.vdr-dialog .vdr-dialog-paper.MuiDialog-paperFullScreen {
+  border: 0;
+  border-radius: 0;
+}
+
+.vdr-dialog .vdr-dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(14px, 3vw, 20px);
+  padding-top: max(14px, env(safe-area-inset-top, 0px));
+  font-family: inherit;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--vdr-text-dark);
+  background: var(--vdr-surface);
+}
+
+.vdr-dialog-title-text {
+  min-width: 0;
+  overflow-wrap: anywhere;              /* long patient names wrap instead of hiding the close button */
+}
+
+.vdr-dialog .vdr-dialog-content {
+  padding: clamp(14px, 3vw, 20px);
+  padding-bottom: max(clamp(14px, 3vw, 20px), env(safe-area-inset-bottom, 0px));
+  background: var(--vdr-surface);
+  border-color: var(--vdr-border);
+  overscroll-behavior: contain;         /* scrolling the dialog never scrolls the page behind it */
+}
+
+.vdr-admission {
+  margin-bottom: 24px;
+}
+
+.vdr-admission:last-child {
+  margin-bottom: 0;
+}
+
+.vdr-admission-title {
+  margin: 0 0 12px;
+  padding-left: 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--vdr-primary-dark);
+  border-left: 3px solid var(--vdr-primary);
+}
+
+.vdr-muted {
+  margin: 0;
+  font-size: 0.84375rem;
+  color: var(--vdr-text-muted);
+}
+
+/* ---------- Interactions ---------- */
+/* Hover only where a real hover exists (not sticky on touch screens) */
+@media (hover: hover) {
+  .vdr-patient-row:hover {
+    box-shadow: var(--vdr-shadow-hover);
+  }
+
+  .vdr-page .vdr-icon-btn:hover,
+  .vdr-dialog .vdr-icon-btn:hover {
+    background: var(--vdr-primary-light);
+  }
+}
+
+/* Bigger touch targets on touch devices (replaces the width-based rule) */
+@media (pointer: coarse) {
+  .vdr-page .vdr-icon-btn,
+  .vdr-dialog .vdr-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 599.98px) {
+  .vdr-header-text p {
+    display: none;                      /* keeps the header to one compact row */
+  }
+
+  .vdr-patient-row {
+    padding: 10px 10px 10px 14px;
+  }
+
+  .vdr-vitals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .vdr-page *,
+  .vdr-dialog *,
+  .vdr-menu * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,573 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* All classes use the "nd-" prefix so they never clash with the
+   Receptionist (rd-), Matron (mt-) or Admin dashboard styles.
+
+   Breakpoints (keep in sync with DESKTOP_QUERY in NurseDashboard.jsx):
+     >= 1024px         desktop  -> persistent sidebar
+     768px - 1023.98px tablet   -> slide-in drawer, roomy topbar
+     < 768px           mobile   -> slide-in drawer, compact topbar
+     < 360px           tiny     -> title hidden                          */
+
+.nd-layout {
+  --nd-primary: #087f5b;
+  --nd-primary-light: #e5f4ee;
+  --nd-main-bg: #f4f8f6;
+  --nd-text-dark: #243b36;
+  /* CHANGED: was #84928d (~3.1:1 on white, fails WCAG AA). #5f6f69 is ~5.3:1. */
+  --nd-text-muted: #5f6f69;
+  --nd-border: #e7eeea;
+  --nd-sidebar-width: 270px;
+  --nd-topbar-height: 76px;
+  --nd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--nd-main-bg);
+  color-scheme: light; /* NEW: stops forced-dark UI from recolouring native controls */
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%; /* NEW: no font inflation on landscape phones */
+  text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+.nd-layout *,
+.nd-layout *::before,
+.nd-layout *::after {
+  box-sizing: border-box;
+}
+
+.nd-layout button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent; /* NEW: remove grey flash on tap */
+  touch-action: manipulation;               /* NEW: no 300ms double-tap delay */
+}
+
+/* ---------- Sidebar ---------- */
+.nd-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* CHANGED: width + max-width collapsed into one min() */
+  width: min(var(--nd-sidebar-width), 86vw);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #064e3b;
+  border-right: 1px solid #053d2e;
+  color: #ffffff;
+  z-index: 1001;
+}
+
+.nd-sidebar-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.3s var(--nd-ease), visibility 0s;
+}
+
+.nd-sidebar-closed {
+  transform: translateX(-100%);
+  visibility: hidden; /* removes the closed drawer from tab order + screen readers */
+  transition: transform 0.3s var(--nd-ease), visibility 0s linear 0.3s;
+}
+
+.nd-brand {
+  height: var(--nd-topbar-height);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+  border-bottom: 1px solid #053d2e;
+  flex-shrink: 0;
+}
+
+.nd-logo {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #064e3b;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.nd-logo svg {
+  font-size: 29px;
+}
+
+.nd-brand-text h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.nd-brand-text span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px; /* CHANGED: 11px -> 12px, smallest readable size */
+  font-weight: 500;
+  color: #a7d8c4;
+}
+
+.nd-sidebar-scroll {
+  flex: 1;
+  min-height: 0; /* lets a flex child actually scroll instead of growing */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #2f6b58 transparent;
+}
+
+.nd-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.nd-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #2f6b58;
+  border-radius: 10px;
+}
+
+.nd-sidebar-heading {
+  margin: 0 0 12px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a7d8c4;
+}
+
+.nd-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nd-link {
+  position: relative; /* NEW: anchor for the active indicator */
+  width: 100%;
+  min-height: 44px; /* WCAG 2.5.5 touch target */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  color: #ffffff;
+  font-size: 14px; /* CHANGED: 13px -> 14px */
+  font-weight: 600;
+  text-align: left; /* NEW: <button> centres text by default */
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* CHANGED: hover only on devices that really hover. On touch screens :hover
+   "sticks" after a tap, leaving the last-tapped item highlighted. */
+@media (hover: hover) {
+  .nd-link:hover {
+    background: #0a6447;
+  }
+}
+
+.nd-link:active {
+  background: #0a6447; /* NEW: pressed feedback for touch */
+}
+
+.nd-link.active {
+  background: #0f7a57;
+  font-weight: 700;
+}
+
+/* NEW: active state no longer relies on colour alone (WCAG 1.4.1) */
+.nd-link.active::before {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #7ee0b9;
+}
+
+/* CHANGED: removed dead .nd-submenu-link from this list */
+.nd-link:focus-visible,
+.nd-toggle:focus-visible,
+.nd-icon-btn:focus-visible {
+  outline: 3px solid #7ee0b9;
+  outline-offset: 2px;
+}
+
+/* On white surfaces the mint outline is too faint, so use the brand colour */
+.nd-toggle:focus-visible,
+.nd-icon-btn:focus-visible {
+  outline-color: var(--nd-primary);
+}
+
+.nd-layout .nd-nav-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* REMOVED: .nd-module-button, .nd-arrow, .nd-arrow-open, .nd-submenu*,
+   .nd-submenu-dot. None of these classes are used by the JSX. */
+
+.nd-sidebar-bottom {
+  flex-shrink: 0;
+  padding: 12px 14px 20px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom)); /* iPhone home indicator */
+  border-top: 1px solid #053d2e;
+}
+
+.nd-logout {
+  color: #ffb4b4;
+}
+
+@media (hover: hover) {
+  .nd-logout:hover {
+    background: #7f1d1d;
+    color: #ffffff;
+  }
+}
+
+.nd-logout:active {
+  background: #7f1d1d;
+  color: #ffffff;
+}
+
+/* ---------- Main ---------- */
+.nd-main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-width: 0; /* lets wide children shrink instead of blowing out the layout */
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s var(--nd-ease);
+}
+
+.nd-main-expanded {
+  margin-left: var(--nd-sidebar-width);
+}
+
+.nd-main-full {
+  margin-left: 0;
+}
+
+/* ---------- Topbar ---------- */
+.nd-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: var(--nd-topbar-height);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* CHANGED: respects notches / landscape safe areas */
+  padding-block: 0;
+  padding-inline: max(30px, env(safe-area-inset-left)) max(30px, env(safe-area-inset-right));
+  background: #ffffff; /* fallback */
+  border-bottom: 1px solid var(--nd-border);
+}
+
+/* NEW: frosted-glass topbar where supported; solid white fallback above */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .nd-topbar {
+    background: rgb(255 255 255 / 0.88);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+  }
+}
+
+.nd-topbar-left,
+.nd-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nd-topbar-left {
+  min-width: 0; /* required so the title can truncate */
+}
+
+.nd-topbar-right {
+  flex-shrink: 0;
+}
+
+.nd-toggle,
+.nd-icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0; /* NEW: UA button padding can squash the icon */
+  border: 1px solid var(--nd-border);
+  background: #ffffff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.nd-toggle {
+  color: var(--nd-primary);
+}
+
+.nd-icon-btn {
+  color: #687b71;
+}
+
+@media (hover: hover) {
+  .nd-toggle:hover {
+    background: var(--nd-primary-light);
+  }
+
+  .nd-icon-btn:hover {
+    background: var(--nd-main-bg);
+  }
+}
+
+.nd-toggle:active {
+  background: var(--nd-primary-light);
+}
+
+.nd-icon-btn:active {
+  background: var(--nd-main-bg);
+}
+
+.nd-topbar-title {
+  min-width: 0;
+}
+
+.nd-topbar-title h3,
+.nd-topbar-title p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nd-topbar-title h3 {
+  margin: 0;
+  font-size: clamp(14px, 1.2vw + 10px, 16px); /* CHANGED: fluid instead of one jump at 768px */
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--nd-text-dark);
+}
+
+.nd-topbar-title p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--nd-text-muted);
+}
+
+.nd-notification-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  background: #ed6868;
+  border: 1.5px solid #ffffff; /* NEW: separates the dot from the bell icon */
+  border-radius: 50%;
+}
+
+.nd-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 17px;
+  border-left: 1px solid var(--nd-border);
+}
+
+.nd-avatar {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nd-primary-light);
+  color: var(--nd-primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nd-avatar svg {
+  font-size: 25px;
+}
+
+.nd-profile-details h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nd-text-dark);
+}
+
+.nd-profile-details span {
+  font-size: 12px; /* CHANGED: 11px -> 12px */
+  color: var(--nd-text-muted);
+}
+
+/* ---------- Content ---------- */
+.nd-content {
+  flex: 1;
+  min-width: 0;
+  padding-block: clamp(16px, 2.2vw, 27px);
+  padding-inline: clamp(14px, 2.5vw, 30px);
+  background: var(--nd-main-bg);
+  /* NEW: safety net. A wide table (IPD list, procedures) now scrolls inside the
+     content area instead of widening the whole page and shifting the topbar. */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.nd-welcome {
+  max-width: 560px;
+  padding: 28px 30px;
+  background: #ffffff;
+  border: 1px solid var(--nd-border);
+  border-radius: 14px;
+}
+
+.nd-welcome h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--nd-text-dark);
+  text-wrap: balance; /* NEW: avoids one-word last lines */
+}
+
+.nd-welcome p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--nd-text-muted);
+  max-width: 65ch; /* NEW: comfortable measure */
+}
+
+/* ---------- Drawer overlay (hidden on desktop) ---------- */
+.nd-overlay {
+  display: none;
+}
+
+/* ============ TABLET + MOBILE (< 1024px): sidebar becomes a drawer ============ */
+@media (max-width: 1023.98px) {
+  .nd-main,
+  .nd-main-expanded,
+  .nd-main-full {
+    margin-left: 0;
+  }
+
+  .nd-sidebar-open {
+    box-shadow: 8px 0 32px rgba(6, 40, 30, 0.25);
+  }
+
+  .nd-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 40, 32, 0.45);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    z-index: 1000;
+    animation: nd-fade-in 0.25s ease both;
+  }
+}
+
+/* ============ TABLET only (768px - 1023.98px) ============ */
+/* NEW: tablets used to inherit the 30px desktop gutters; tighten slightly */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .nd-topbar {
+    padding-inline: max(22px, env(safe-area-inset-left)) max(22px, env(safe-area-inset-right));
+  }
+
+  .nd-toggle,
+  .nd-icon-btn {
+    width: 44px;
+    height: 44px; /* touch-first on tablets */
+  }
+}
+
+/* ============ MOBILE (< 768px) ============ */
+@media (max-width: 767.98px) {
+  .nd-layout {
+    --nd-topbar-height: 64px;
+  }
+
+  .nd-topbar {
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+  }
+
+  .nd-topbar-left,
+  .nd-topbar-right {
+    gap: 10px;
+  }
+
+  .nd-topbar-title p {
+    display: none;
+  }
+
+  .nd-profile {
+    padding-left: 10px;
+  }
+
+  .nd-profile-details {
+    display: none;
+  }
+
+  .nd-toggle,
+  .nd-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .nd-brand {
+    padding-inline: 18px;
+  }
+
+  .nd-welcome {
+    max-width: none;
+    padding: 22px 20px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 359.98px) {
+  .nd-topbar-title {
+    display: none;
+  }
+}
+
+/* Large screens */
+@media (min-width: 1800px) {
+  .nd-content {
+    padding-inline: 40px;
+  }
+}
+
+@keyframes nd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nd-layout *,
+  .nd-layout *::before,
+  .nd-layout *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

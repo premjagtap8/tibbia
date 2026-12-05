@@ -1,0 +1,486 @@
+/* All classes use the "nsp-" prefix so they never clash with other pages.
+   Colours match NurseDashboard.css.
+   The status dropdown menu renders in a portal outside .nsp-page, so its
+   variables are declared on .nsp-menu as well.
+
+   Breakpoints (kept in sync with MUI + the JSX):
+     < 600px   phone   -> scrollable tabs, 1-column cards
+     < 1200px  tablet  -> 2+ column card grid
+     >= 1200px desktop -> full table                                         */
+
+.nsp-page,
+.nsp-menu {
+  --nsp-primary: #087f5b;
+  --nsp-primary-dark: #064e3b;
+  --nsp-primary-light: #e5f4ee;
+  --nsp-main-bg: #f4f8f6;
+  --nsp-surface: #ffffff;
+  --nsp-text-dark: #243b36;
+  --nsp-text-muted: #6b7c76;           /* darkened from #84928d for AA contrast on white */
+  --nsp-border: #e7eeea;
+  --nsp-radius: 14px;
+  --nsp-radius-sm: 9px;
+  --nsp-shadow-hover: 0 6px 20px rgba(6, 40, 30, 0.08);
+  --nsp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.nsp-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  /* fluid gutter + iOS safe-area support */
+  padding-inline: max(clamp(0px, 1vw, 8px), env(safe-area-inset-left));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color: var(--nsp-text-dark);
+  -webkit-text-size-adjust: 100%;
+}
+
+.nsp-page *,
+.nsp-page *::before,
+.nsp-page *::after {
+  box-sizing: border-box;
+}
+
+/* Visually hidden, still read by screen readers */
+.nsp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Loading ---------- */
+.nsp-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(40px, 8vw, 60px) 20px;
+  color: var(--nsp-text-muted);
+}
+
+.nsp-loading p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.nsp-page .nsp-spinner {
+  color: var(--nsp-primary);
+}
+
+/* ---------- Page header ---------- */
+.nsp-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 14px);
+  margin-bottom: clamp(14px, 2.5vw, 20px);
+  padding: clamp(14px, 2.5vw, 18px) clamp(14px, 2.5vw, 20px);
+  background: var(--nsp-surface);
+  border: 1px solid var(--nsp-border);
+  border-radius: var(--nsp-radius);
+}
+
+.nsp-header-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--nsp-primary-light);
+  color: var(--nsp-primary);
+  border-radius: 12px;
+}
+
+.nsp-header-text {
+  flex: 1;
+  min-width: 0;                         /* lets long titles wrap instead of overflowing */
+}
+
+.nsp-header-text h2 {
+  margin: 0;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);   /* 16px -> 20px fluid */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--nsp-text-dark);
+}
+
+.nsp-header-text p {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--nsp-text-muted);
+}
+
+/* ---------- Tabs ---------- */
+.nsp-page .nsp-tabs {
+  margin-bottom: clamp(14px, 2.5vw, 20px);
+  min-height: 52px;
+  background: var(--nsp-surface);
+  border: 1px solid var(--nsp-border);
+  border-radius: var(--nsp-radius);
+}
+
+.nsp-page .nsp-tabs .MuiTabs-indicator {
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--nsp-primary);
+}
+
+.nsp-page .nsp-tab {
+  min-height: 52px;
+  min-width: 0;
+  padding-inline: clamp(12px, 3vw, 24px);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--nsp-text-muted);
+  transition: color 0.18s var(--nsp-ease), background-color 0.18s var(--nsp-ease);
+}
+
+.nsp-page .nsp-tab.Mui-selected {
+  color: var(--nsp-primary);
+  font-weight: 700;
+}
+
+.nsp-page .nsp-tab:focus-visible {
+  outline: 3px solid #7ee0b9;
+  outline-offset: -3px;
+}
+
+.nsp-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.nsp-tab-count {
+  min-width: 22px;
+  padding: 2px 8px;
+  font-size: 0.71875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;   /* digits don't jiggle as counts change */
+  text-align: center;
+  color: var(--nsp-primary);
+  background: var(--nsp-primary-light);
+  border-radius: 999px;
+}
+
+/* ---------- Empty state ---------- */
+.nsp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(32px, 6vw, 44px) 20px;
+  text-align: center;
+  background: var(--nsp-surface);
+  border: 1px dashed #cfdcd6;
+  border-radius: var(--nsp-radius);
+  color: var(--nsp-text-muted);
+}
+
+.nsp-empty svg {
+  font-size: 30px;
+  color: #a9bdb4;
+}
+
+.nsp-empty p {
+  margin: 0;
+  font-size: 0.875rem;
+  text-wrap: balance;
+}
+
+/* ---------- Status badges ---------- */
+.nsp-status {
+  display: inline-block;
+  padding: 4px 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border-radius: 999px;
+  color: #4b5a54;
+  background: #eef2f0;
+}
+
+.nsp-status-scheduled   { color: #1d5fa8; background: #e6f0fb; }
+.nsp-status-in-progress { color: #8a5608; background: #fdf1d8; }   /* darker text for contrast */
+.nsp-status-completed   { color: var(--nsp-primary); background: var(--nsp-primary-light); }
+.nsp-status-cancelled   { color: #b03030; background: #fbe7e7; }
+
+/* ---------- Status dropdown ---------- */
+.nsp-page .nsp-select .MuiOutlinedInput-root {
+  min-height: 40px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--nsp-primary);
+  background: var(--nsp-surface);
+  border-radius: var(--nsp-radius-sm);
+}
+
+.nsp-page .nsp-select .MuiOutlinedInput-notchedOutline {
+  border-color: var(--nsp-border);
+  transition: border-color 0.18s var(--nsp-ease);
+}
+
+.nsp-page .nsp-select .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: var(--nsp-primary);
+}
+
+.nsp-page .nsp-select .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--nsp-primary);
+  border-width: 2px;
+}
+
+.nsp-page .nsp-select .MuiSelect-icon {
+  color: var(--nsp-primary);
+}
+
+.nsp-menu {
+  margin-top: 4px;
+  border: 1px solid var(--nsp-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(6, 40, 30, 0.14);
+}
+
+.nsp-menu .MuiMenuItem-root {
+  min-height: 44px;                     /* comfortable touch target */
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--nsp-text-dark);
+}
+
+.nsp-menu .MuiMenuItem-root:hover,
+.nsp-menu .MuiMenuItem-root.Mui-focusVisible {
+  background: var(--nsp-primary-light);
+}
+
+/* ---------- Table (desktop >= 1200px) ---------- */
+.nsp-table-wrap {
+  /* Scroll container: horizontal fallback + vertical scroll so the header can stick */
+  max-height: min(72vh, 780px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--nsp-surface);
+  border: 1px solid var(--nsp-border);
+  border-radius: var(--nsp-radius);
+}
+
+.nsp-table {
+  width: 100%;
+  min-width: 880px;                     /* safety net if the content area is narrow */
+  border-collapse: separate;            /* required so sticky <th> keeps its border */
+  border-spacing: 0;
+}
+
+.nsp-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--nsp-text-muted);
+  background: var(--nsp-main-bg);
+  border-bottom: 1px solid var(--nsp-border);
+}
+
+.nsp-table td {
+  padding: 14px 16px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--nsp-text-dark);
+  border-bottom: 1px solid var(--nsp-border);
+  vertical-align: middle;
+}
+
+.nsp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.nsp-table tbody tr {
+  transition: background-color 0.15s var(--nsp-ease);
+}
+
+.nsp-table tbody tr:hover {
+  background: #f8fbf9;
+}
+
+.nsp-strong {
+  font-weight: 700;
+}
+
+/* Date on first line, time (muted) on the second */
+.nsp-when-date,
+.nsp-when-time {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nsp-when-time {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--nsp-text-muted);
+}
+
+.nsp-update-cell {
+  min-width: 180px;
+}
+
+/* ---------- Cards (phone + tablet < 1200px) ---------- */
+.nsp-cards {
+  display: grid;
+  /* 1 column on phones, 2 on tablets, 3 on wide tablets - no media queries needed */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.nsp-card {
+  --nsp-accent: var(--nsp-primary);
+  min-width: 0;                         /* grid children must be allowed to shrink */
+  padding: 16px;
+  background: var(--nsp-surface);
+  border: 1px solid var(--nsp-border);
+  border-left: 4px solid var(--nsp-accent);
+  border-radius: var(--nsp-radius);
+  transition: box-shadow 0.2s var(--nsp-ease), border-color 0.2s var(--nsp-ease);
+}
+
+/* Left rule now encodes status, matching the badge */
+.nsp-card-scheduled   { --nsp-accent: #1d5fa8; }
+.nsp-card-in-progress { --nsp-accent: #c98a1b; }
+.nsp-card-completed   { --nsp-accent: var(--nsp-primary); }
+.nsp-card-cancelled   { --nsp-accent: #b03030; }
+
+.nsp-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.nsp-card-head h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;              /* long procedure names never break the card */
+  text-wrap: balance;
+  color: var(--nsp-text-dark);
+}
+
+.nsp-card-head .nsp-status {
+  flex-shrink: 0;
+}
+
+.nsp-card-list {
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nsp-card-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.nsp-card-list dt {
+  flex-shrink: 0;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: var(--nsp-text-muted);
+}
+
+.nsp-card-list dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--nsp-text-dark);
+}
+
+/* ---------- Interactions ---------- */
+/* Hover effects only where a real hover exists (not sticky on touch screens) */
+@media (hover: hover) {
+  .nsp-card:hover {
+    box-shadow: var(--nsp-shadow-hover);
+  }
+
+  .nsp-page .nsp-tab:hover {
+    color: var(--nsp-primary);
+    background: var(--nsp-main-bg);
+  }
+}
+
+/* Bigger touch targets on touch devices */
+@media (pointer: coarse) {
+  .nsp-page .nsp-select .MuiOutlinedInput-root {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Tablet / phone ---------- */
+@media (max-width: 1199.98px) {
+  .nsp-card-list > div {
+    /* label above value gives long names the full width on very small screens */
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 599.98px) {
+  .nsp-header-text p {
+    display: none;                      /* keeps the header to one compact row */
+  }
+
+  .nsp-card {
+    padding: 14px;
+  }
+}
+
+/* Very narrow phones: stack label/value so nothing is squeezed */
+@media (max-width: 359.98px) {
+  .nsp-card-list > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nsp-card-list dd {
+    text-align: left;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nsp-page *,
+  .nsp-menu * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

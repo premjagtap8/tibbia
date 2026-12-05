@@ -1,0 +1,375 @@
+/* All classes use the "nipd-" prefix so they never clash with other pages.
+   Colours match NurseDashboard.css */
+
+.nipd-page {
+  /* Palette (unchanged) */
+  --nipd-primary: #087f5b;
+  --nipd-primary-dark: #064e3b;
+  --nipd-primary-light: #e5f4ee;
+  --nipd-text-dark: #243b36;
+  --nipd-text-muted: #6b7c76;          /* was #84928d – darkened to pass 4.5:1 on white/#f4f8f6 */
+  --nipd-border: #e7eeea;
+
+  /* New tokens: remove repeated hard-coded values */
+  --nipd-surface: #ffffff;
+  --nipd-surface-alt: #f4f8f6;
+  --nipd-border-open: #b8dccd;
+  --nipd-focus: #7ee0b9;
+  --nipd-radius-lg: 14px;
+  --nipd-radius-md: 12px;
+  --nipd-radius-sm: 9px;
+  --nipd-tap: 44px;                    /* minimum touch target */
+
+  /* Fluid spacing: scales smoothly phone -> desktop, no breakpoint jumps */
+  --nipd-gap: clamp(10px, 2.2vw, 14px);
+  --nipd-pad: clamp(14px, 2.5vw, 20px);
+
+  container-type: inline-size;         /* lets children respond to THIS width, not the viewport */
+  container-name: nipd;
+
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  /* breathing room on small screens + notch/safe-area support */
+  padding-inline: max(clamp(12px, 3vw, 24px), env(safe-area-inset-left))
+                  max(clamp(12px, 3vw, 24px), env(safe-area-inset-right));
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--nipd-text-dark);
+  -webkit-text-size-adjust: 100%;
+}
+
+.nipd-page *,
+.nipd-page *::before,
+.nipd-page *::after {
+  box-sizing: border-box;
+}
+
+.nipd-page button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Page header ---------- */
+.nipd-header {
+  display: flex;
+  align-items: center;
+  gap: var(--nipd-gap);
+  margin-bottom: 1.25rem;
+  padding: var(--nipd-pad);
+  background: var(--nipd-surface);
+  border: 1px solid var(--nipd-border);
+  border-radius: var(--nipd-radius-lg);
+}
+
+.nipd-header-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--nipd-primary-light);
+  color: var(--nipd-primary);
+  border-radius: var(--nipd-radius-md);
+  font-size: 1.25rem;
+}
+
+.nipd-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.nipd-header-text h2 {
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem); /* fluid 17–20px */
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: var(--nipd-text-dark);
+}
+
+.nipd-header-text p {
+  margin: 0.25rem 0 0;
+  max-width: 60ch;                     /* readable line length */
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--nipd-text-muted);
+}
+
+.nipd-count {
+  min-width: 2.125rem;
+  padding: 0.3rem 0.7rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;  /* digits don't jitter as the count changes */
+  color: var(--nipd-primary);
+  background: var(--nipd-primary-light);
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* ---------- Empty state ---------- */
+.nipd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  padding: clamp(32px, 6vw, 48px) var(--nipd-pad);
+  text-align: center;
+  background: var(--nipd-surface);
+  border: 1px dashed #cfdcd6;
+  border-radius: var(--nipd-radius-lg);
+  color: var(--nipd-text-muted);
+}
+
+.nipd-empty svg {
+  font-size: 1.75rem;
+  color: #8fa89d;
+}
+
+.nipd-empty p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* ---------- Patient card ---------- */
+.nipd-card {
+  margin-bottom: var(--nipd-gap);
+  background: var(--nipd-surface);
+  border: 1px solid var(--nipd-border);
+  border-radius: var(--nipd-radius-lg);
+  overflow: clip;                      /* clips corners like hidden, but doesn't create a scroll container */
+  transition: border-color 0.2s ease;
+}
+
+.nipd-card-open {
+  border-color: var(--nipd-border-open);
+}
+
+.nipd-card-head {
+  width: 100%;
+  min-height: 3.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem var(--nipd-pad);
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--nipd-text-dark);
+  transition: background 0.2s ease;
+}
+
+/* Hover only where a real hover exists – avoids "sticky" hover on touch screens */
+@media (hover: hover) {
+  .nipd-card-head:hover {
+    background: #f8fbf9;
+  }
+  .nipd-btn:hover {
+    background: var(--nipd-primary-dark);
+  }
+}
+
+.nipd-card-head:focus-visible,
+.nipd-btn:focus-visible {
+  outline: 3px solid var(--nipd-focus);
+  outline-offset: -3px;
+}
+
+/* A white ring on the button so the focus outline is visible on its green fill */
+.nipd-btn:focus-visible {
+  outline-offset: 2px;
+}
+
+.nipd-patient {
+  flex: 1 1 auto;                      /* take the free space so the name can truncate properly */
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.nipd-patient-avatar {
+  width: 2.375rem;
+  height: 2.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--nipd-primary-light);
+  color: var(--nipd-primary);
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+.nipd-patient-name {
+  min-width: 0;                        /* required for ellipsis inside a flex row */
+  font-size: 0.9375rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nipd-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;                         /* larger hit area around the 14px icon */
+  height: 2rem;
+  color: var(--nipd-primary);
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Expanded body ---------- */
+.nipd-card-body {
+  padding: 0.25rem var(--nipd-pad) var(--nipd-pad);
+  border-top: 1px solid var(--nipd-border);
+  animation: nipd-reveal 0.22s ease-out;   /* answers the user's click; runs on mount */
+}
+
+@keyframes nipd-reveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.nipd-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--nipd-text-muted);
+}
+
+.nipd-subtitle svg {
+  flex-shrink: 0;
+  color: var(--nipd-primary);
+}
+
+.nipd-admission {
+  display: grid;                       /* stacked by default (mobile first) */
+  gap: 0.875rem;
+  margin-bottom: 0.75rem;
+  padding: var(--nipd-pad);
+  background: var(--nipd-surface-alt);
+  border: 1px solid var(--nipd-border);
+  border-radius: var(--nipd-radius-md);
+}
+
+.nipd-admission:last-child {
+  margin-bottom: 0;
+}
+
+.nipd-detail-grid {
+  display: grid;
+  /* min(…, 100%) stops the 170px minimum from overflowing very narrow containers */
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 0.625rem 1.25rem;
+  min-width: 0;
+}
+
+.nipd-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.84375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;             /* long ward names wrap instead of blowing out the grid */
+  color: var(--nipd-text-dark);
+}
+
+.nipd-detail svg {
+  color: var(--nipd-primary);
+  flex-shrink: 0;
+}
+
+.nipd-detail strong {
+  font-weight: 600;
+  color: var(--nipd-text-muted);
+}
+
+.nipd-status {
+  padding: 0.1875rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--nipd-primary-dark);     /* darker text for contrast on the light-green pill */
+  background: var(--nipd-primary-light);
+  border-radius: 999px;
+}
+
+.nipd-actions {
+  display: flex;
+  justify-content: stretch;            /* mobile: button fills the row */
+}
+
+.nipd-btn {
+  width: 100%;
+  min-height: var(--nipd-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--nipd-primary);
+  border: none;
+  border-radius: var(--nipd-radius-sm);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.nipd-btn:active {
+  transform: scale(0.98);              /* tactile press feedback on touch */
+}
+
+/* ---------- Tablet / desktop: container queries (respond to card width, not screen width) ---------- */
+@container nipd (min-width: 560px) {
+  .nipd-admission {
+    grid-template-columns: 1fr auto;   /* details left, action right */
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+
+  .nipd-btn {
+    width: auto;
+  }
+
+  .nipd-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Mobile: container < 480px ---------- */
+@container nipd (max-width: 479.98px) {
+  .nipd-header-text p {
+    display: none;
+  }
+
+  .nipd-patient-avatar {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+}
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nipd-page *,
+  .nipd-page *::before,
+  .nipd-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
