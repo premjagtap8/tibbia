@@ -1,37 +1,18 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Eye, EyeOff, X, Cross } from "lucide-react";
+import { Eye, EyeOff, Cross } from "lucide-react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import "./LoginModal.css";
 
-const LoginModal = ({ onClose }) => {
+const LoginModal = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const emailRef = useRef(null);
   const navigate = useNavigate();
   const BASE_URL = process.env.REACT_APP_BASE_URL;
-
-  // Esc to close, lock background scroll, focus the email field
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    if (emailRef.current) emailRef.current.focus();
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [onClose]);
 
   // ---- Login logic: identical to Login.js ----
   const handleSubmit = async (e) => {
@@ -88,19 +69,8 @@ const LoginModal = ({ onClose }) => {
   };
 
   return (
-    <div
-      className="lm-overlay"
-      onMouseDown={(e) => {
-        // Close only when the blurred backdrop itself is clicked
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="lm-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="lm-title"
-      >
+    <div className="lm-overlay">
+      <div className="lm-modal" aria-labelledby="lm-title">
         <div className="lm-header">
           <div className="lm-heading">
             <span className="lm-mark">
@@ -111,26 +81,17 @@ const LoginModal = ({ onClose }) => {
               <p>CareCure Hospital</p>
             </div>
           </div>
-          <button
-            type="button"
-            className="lm-close"
-            onClick={onClose}
-            aria-label="Close login"
-          >
-            <X size={18} />
-          </button>
         </div>
 
         <form className="lm-body" onSubmit={handleSubmit}>
           <div className="lm-field">
             <label className="lm-sr" htmlFor="lm-email">
-              Email or Staff ID
+              Email address
             </label>
             <input
               id="lm-email"
-              ref={emailRef}
               type="email"
-              placeholder="Email or Staff ID"
+              placeholder="Email address"
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

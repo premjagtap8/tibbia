@@ -86,7 +86,26 @@ function Logo({ light = false }) {
 
 function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
+
+  const [active, setActive] = useState("home");
+
+  // Highlight the nav link of the section currently in view
+  useEffect(() => {
+    const onScroll = () => {
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current = "home";
+      // The last section whose top has passed mid-screen wins (page order matters)
+      ["roles", "modules", "how-it-works"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= window.innerHeight / 2) current = id;
+      });
+      setActive(atBottom ? "contact" : current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Close the mobile menu when the window grows to desktop width
   useEffect(() => {
@@ -97,21 +116,26 @@ function Home() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  const scrollBehavior = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
   const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (id === "home") {
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     }
     setMenuOpen(false);
   };
 
-  // Every Login button now opens the login modal
+  // The login form is always visible, so Login buttons scroll to it and focus the email field
   const handleLogin = () => {
     setMenuOpen(false);
-    setLoginOpen(true);
+    const email = document.getElementById("lm-email");
+    // On phones the form sits below the headline, so scroll to the field itself
+    email?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+    email?.focus({ preventScroll: true });
   };
-
-  const closeLogin = () => setLoginOpen(false);
 
   return (
     <div className="cc-home">
@@ -133,28 +157,15 @@ function Home() {
                 type="button"
                 key={link.label}
                 className="cc-nav-link"
+                aria-current={active === link.target ? "true" : undefined}
                 onClick={() => scrollToSection(link.target)}
               >
                 {link.label}
               </button>
             ))}
-            <button
-              type="button"
-              className="cc-btn cc-btn-primary cc-nav-login-mobile"
-              onClick={handleLogin}
-            >
-              <User size={16} /> Login
-            </button>
           </nav>
 
           <div className="cc-nav-actions">
-            <button
-              type="button"
-              className="cc-btn cc-btn-primary cc-nav-login"
-              onClick={handleLogin}
-            >
-              <User size={16} /> Login
-            </button>
             <button
               type="button"
               className="cc-hamburger"
@@ -170,6 +181,7 @@ function Home() {
 
       {/* 2. HERO */}
       <section className="cc-hero">
+        <div className="cc-hero-inner">
         <div className="cc-hero-content">
           <h1>
             Smarter care,
@@ -180,9 +192,6 @@ function Home() {
           </h1>
           <p>Advanced solutions for modern hospitals.</p>
           <div className="cc-hero-buttons">
-            <button type="button" className="cc-btn cc-btn-primary" onClick={handleLogin}>
-              <User size={16} /> Staff Login
-            </button>
             <button
               type="button"
               className="cc-btn cc-btn-outline"
@@ -191,6 +200,9 @@ function Home() {
               Learn More <ArrowRight size={16} />
             </button>
           </div>
+        </div>
+
+        <LoginModal />
         </div>
       </section>
 
@@ -314,8 +326,6 @@ function Home() {
         </p>
       </footer>
 
-      {/* 9. LOGIN MODAL */}
-      {loginOpen && <LoginModal onClose={closeLogin} />}
     </div>
   );
 }

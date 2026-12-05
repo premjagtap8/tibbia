@@ -22,12 +22,12 @@
   --muted: #53657a;
   --border: #dde7f0;        /* neutral border */
   --shadow: 16, 42, 67;     /* neutral shadow rgb */
+  --nav-h: 64px;            /* sticky navbar height, used for anchor offset */
 
   font-family: "Poppins", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--text);
   background: var(--white);
-  overflow-x: hidden;
-  scroll-behavior: smooth;
+  overflow-x: clip; /* clips sideways overflow without breaking the sticky navbar */
   line-height: 1.5;
 }
 
@@ -46,6 +46,21 @@ html {
 .cc-home h3,
 .cc-home p {
   margin: 0;
+}
+
+:where(.cc-home) section[id],
+:where(.cc-home) .cc-how,
+:where(.cc-home) footer[id] {
+  scroll-margin-top: var(--nav-h); /* headings are not hidden under the navbar */
+}
+
+.cc-home h1,
+.cc-home h2 {
+  text-wrap: balance;
+}
+
+.cc-home p {
+  text-wrap: pretty;
 }
 
 .cc-green {
@@ -70,6 +85,7 @@ html {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   padding: 10px 22px;
   border-radius: 999px;
   border: 2px solid transparent;
@@ -81,8 +97,10 @@ html {
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.cc-btn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .cc-btn:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .cc-btn:focus-visible,
@@ -170,7 +188,9 @@ html {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--white);
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow: 0 2px 14px rgba(var(--shadow), 0.08);
 }
 
@@ -222,11 +242,12 @@ html {
   width: 100%;
 }
 
-.cc-nav-links .cc-nav-link:first-child {
+/* Active link follows the section in view */
+.cc-nav-link[aria-current="true"] {
   color: var(--blue-strong);
 }
 
-.cc-nav-links .cc-nav-link:first-child::after {
+.cc-nav-link[aria-current="true"]::after {
   width: 100%;
 }
 
@@ -234,10 +255,6 @@ html {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.cc-nav-login {
-  padding: 8px 20px;
 }
 
 .cc-hamburger {
@@ -249,18 +266,13 @@ html {
   padding: 4px;
 }
 
-.cc-nav-login-mobile {
-  display: none;
-}
-
 /* ---------- Hero ---------- */
 /* Deep green on the text side fading to brand blue on the image side */
 .cc-hero {
-  position: relative;
-  min-height: 280px;
-  height: clamp(280px, 30vw, 400px);
   display: flex;
   align-items: center;
+  min-height: 400px;
+  padding: 28px 0;
   background-image: linear-gradient(
       90deg,
       rgba(5, 63, 29, 0.95) 0%,
@@ -271,19 +283,28 @@ html {
     url("../../assets/image.png");
   background-size: cover;
   background-position: center 60%;
-  background-repeat: no-repeat;
 }
 
-.cc-hero-content {
+.cc-hero-inner {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-right: 72px;
+}
+
+.cc-hero-content {
+  flex: 1;
+  min-width: 0;
   padding: 24px 28px 24px 72px;
   color: var(--white);
 }
 
 .cc-hero h1 {
-  font-size: clamp(30px, 3.6vw, 48px);
+  font-size: clamp(1.875rem, 1rem + 2.8vw, 3.25rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.5px;
@@ -423,8 +444,9 @@ html {
 }
 
 .cc-role-avatar {
-  width: 112px;
-  height: 112px;
+  width: min(112px, 100%); /* never wider than its card */
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
@@ -646,6 +668,8 @@ html {
 }
 
 .cc-footer-item {
+  min-width: 0;
+  overflow-wrap: anywhere; /* long email wraps on narrow phones */
   display: flex;
   align-items: center;
   gap: 12px;
@@ -688,153 +712,6 @@ html {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* ---------- Login modal ---------- */
-/* z-index 1000 sits above the sticky navbar (100) and below react-toastify (9999) */
-.cc-login-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(10, 30, 50, 0.5);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  animation: cc-overlay-in 0.25s ease both;
-}
-
-.cc-login-modal {
-  position: relative;
-  width: min(1100px, 100%);
-  max-height: calc(100vh - 48px);
-  max-height: calc(100dvh - 48px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  border-radius: 22px;
-  background: var(--white);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-  animation: cc-modal-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* The Login page is built as a full-screen page; here it only fills the modal */
-.cc-login-modal .hms-login-page {
-  min-height: 0;
-}
-
-/* Compact the login inside the modal so it fits without scrolling */
-.cc-login-modal .hms-login-brand {
-  padding: 24px 32px 32px;
-}
-
-.cc-login-modal .hms-login-panel {
-  padding: 20px;
-  gap: 10px;
-}
-
-.cc-login-modal .hms-login-card {
-  padding: 24px 32px;
-}
-
-.cc-login-modal .hms-login-heading {
-  margin-bottom: 18px;
-}
-
-.cc-login-modal .hms-login-field {
-  margin-bottom: 14px;
-}
-
-.cc-login-modal .hms-login-field input {
-  height: 44px;
-}
-
-.cc-login-modal .hms-login-btn {
-  height: 46px;
-}
-
-.cc-login-modal .hms-login-secure {
-  margin-top: 12px;
-}
-
-.cc-login-modal .hms-login-divider {
-  margin: 18px 0 14px;
-}
-
-.cc-login-modal .hms-login-roles {
-  gap: 10px;
-}
-
-.cc-login-modal .hms-login-role {
-  padding: 10px 6px;
-  gap: 6px;
-}
-
-.cc-login-modal .hms-login-links {
-  margin-top: 16px;
-}
-
-.cc-login-modal .hms-login-footer {
-  display: none;
-}
-
-/* Remove Chrome's blue autofill background */
-.cc-login-modal .hms-login-field input:-webkit-autofill,
-.cc-login-modal .hms-login-field input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
-  -webkit-text-fill-color: var(--hms-text);
-  caret-color: var(--hms-text);
-}
-
-.cc-login-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  color: var(--text);
-  background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 50%;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-
-.cc-login-close:hover {
-  background: var(--blue-light);
-  color: var(--blue-strong);
-  transform: rotate(90deg);
-}
-
-.cc-login-close:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
-}
-
-@keyframes cc-overlay-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes cc-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 /* ================= RESPONSIVE ================= */
 
 /* Laptop */
@@ -854,10 +731,61 @@ html {
   }
 }
 
+/* Small laptop / landscape tablet: 6 role cards no longer fit */
+@media (max-width: 1100px) {
+  .cc-roles-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cc-modules-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cc-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: start;
+  }
+
+  .cc-step {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .cc-step-text {
+    align-items: center;
+  }
+
+  .cc-step-line {
+    display: none;
+  }
+}
+
 /* Tablet */
 @media (max-width: 900px) {
   .cc-hamburger {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .cc-hero-inner {
+    flex-direction: column;
+    align-items: center;
+    padding: 0 18px;
+  }
+
+  .cc-hero-inner .cc-hero-content {
+    flex: none;
+    width: 100%;
+    padding: 0;
+    text-align: center;
+  }
+
+  .cc-hero-buttons {
+    justify-content: center;
   }
 
   .cc-nav-inner {
@@ -876,12 +804,15 @@ html {
     padding: 0 18px;
     max-height: 0;
     overflow: hidden;
+    visibility: hidden; /* closed menu links cannot be tabbed to */
     box-shadow: 0 12px 20px rgba(var(--shadow), 0.1);
-    transition: max-height 0.3s ease, padding 0.3s ease;
+    transition: max-height 0.3s ease, padding 0.3s ease, visibility 0.3s;
   }
 
   .cc-nav-links.open {
-    max-height: 420px;
+    visibility: visible;
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto; /* scrolls on short landscape phones */
     padding: 8px 18px 18px;
   }
 
@@ -896,21 +827,6 @@ html {
     display: none;
   }
 
-  .cc-nav-login-mobile {
-    display: none;
-  }
-
-  .cc-roles-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .cc-modules-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .cc-hero-content {
-    padding-left: 28px;
-  }
 }
 
 /* Mobile */
@@ -932,15 +848,7 @@ html {
     font-size: 15px;
   }
 
-  .cc-nav-login {
-    padding: 7px 16px;
-    font-size: 13px;
-  }
-
   .cc-hero {
-    height: auto;
-    min-height: 250px;
-    padding: 28px 0;
     background-image: linear-gradient(
         180deg,
         rgba(5, 63, 29, 0.93) 0%,
@@ -950,17 +858,9 @@ html {
       url("../../assets/image.png");
   }
 
-  .cc-hero-content {
-    padding: 0 18px;
-  }
-
-  .cc-hero h1 {
-    font-size: 28px;
-  }
-
   .cc-hero-buttons .cc-btn {
     padding: 9px 18px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .cc-stats-inner {
@@ -1006,11 +906,11 @@ html {
   }
 
   .cc-module-text h3 {
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   .cc-module-text p {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .cc-steps {
@@ -1076,23 +976,6 @@ html {
     padding: 10px 16px 14px;
   }
 
-  /* Login modal on phones: nearly full screen */
-  .cc-login-overlay {
-    padding: 10px;
-  }
-
-  .cc-login-modal {
-    max-height: calc(100vh - 20px);
-    max-height: calc(100dvh - 20px);
-    border-radius: 18px;
-  }
-
-  .cc-login-close {
-    top: 10px;
-    right: 10px;
-    width: 36px;
-    height: 36px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
