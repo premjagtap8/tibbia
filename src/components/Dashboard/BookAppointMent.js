@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useState
@@ -7,11 +6,8 @@ import React, {
 import axios from "axios";
 
 import {
-  Container,
   Typography,
   Grid,
-  // Card,
-  // CardContent,
   Button,
   MenuItem,
   TextField
@@ -23,6 +19,12 @@ import {
 } from "react-toastify";
 
 import "react-toastify/dist/ReactToastify.css";
+import "./BookAppointment.css";
+
+// Styles the dropdown list (it renders in a portal, outside .ba-page)
+const MENU_PROPS = {
+  PaperProps: { className: "ba-menu-paper" }
+};
 
 const BookAppointMent = () => {
 
@@ -174,44 +176,27 @@ const handleBook = async () => {
 
 
 return (
-  <div
-    style={{
-      background: "#F7F3EE",
-      minHeight: "100vh",
-      padding: "20px"
-    }}
-  >
-    <div
-      style={{
-        maxWidth: "900px",
-        margin: "30px auto",
-        background: "#FFFDF9",
-        padding: "40px",
-        borderRadius: "20px",
-        border: "1px solid #E8DCCB",
-        boxShadow: "0 8px 24px rgba(139,94,60,0.12)"
-      }}
-    >
+  <div className="ba-page">
+    <div className="ba-card">
       <Typography
         variant="h3"
-        sx={{
-          textAlign: "center",
-          color: "#8B5E3C",
-          fontWeight: 700,
-          mb: 5
-        }}
+        className="ba-title"
       >
         Book Appointment
       </Typography>
 
-      <Grid container spacing={3}>
+      {/* className="ba-grid" is the only JSX change: it lets the CSS
+          turn the MUI Grid into an overflow-free CSS grid */}
+      <Grid container spacing={3} className="ba-grid">
         {/* Specialty */}
         <Grid item xs={12} md={6}>
           <TextField
             select
             fullWidth
+            className="ba-field"
             label="Select Specialty"
             value={specialtyId}
+            SelectProps={{ MenuProps: MENU_PROPS }}
             onChange={(e) => {
               setSpecialtyId(e.target.value);
               fetchDoctors(e.target.value);
@@ -233,8 +218,10 @@ return (
           <TextField
             select
             fullWidth
+            className="ba-field"
             label="Select Doctor"
             value={doctorId}
+            SelectProps={{ MenuProps: MENU_PROPS }}
             onChange={(e) =>
               setDoctorId(e.target.value)
             }
@@ -254,6 +241,7 @@ return (
         <Grid item xs={12} md={6}>
           <TextField
             fullWidth
+            className="ba-field"
             type="date"
             label="Appointment Date"
             InputLabelProps={{
@@ -272,6 +260,7 @@ return (
         <Grid item xs={12} md={6}>
           <TextField
             fullWidth
+            className="ba-field"
             label="Slot Time"
             placeholder="10:00 AM"
             value={slotTime}
@@ -289,18 +278,8 @@ return (
             variant="contained"
             fullWidth
             size="large"
+            className="ba-btn"
             onClick={handleBook}
-            sx={{
-              height: "55px",
-              background: "#8B5E3C",
-              borderRadius: "10px",
-              fontSize: "16px",
-              fontWeight: 600,
-              textTransform: "none",
-              "&:hover": {
-                background: "#734A2F"
-              }
-            }}
           >
             Book Appointment
           </Button>
@@ -311,175 +290,6 @@ return (
     <ToastContainer />
   </div>
 );
-
-  // return (
-
-  //   <Container
-  //     maxWidth="md"
-  //     sx={{ mt: 5 }}
-  //   >
-
-  //     <Typography
-  //       variant="h4"
-  //       sx={{
-  //         mb: 4,
-  //         fontWeight: "bold"
-  //       }}
-  //     >
-  //       Book Appointment
-  //     </Typography>
-
-  //     <Card
-  //       sx={{
-  //         p: 4,
-  //         borderRadius: 4
-  //       }}
-  //     >
-
-  //       <Grid
-  //         container
-  //         spacing={3}
-  //       >
-
-  //         {/* SPECIALTY */}
-
-  //         <Grid item xs={12}>
-
-  //           <TextField
-  //             select
-  //             fullWidth
-  //             label="Select Specialty"
-  //             value={specialtyId}
-  //             onChange={(e) => {
-
-  //               setSpecialtyId(
-  //                 e.target.value
-  //               );
-
-  //               fetchDoctors(
-  //                 e.target.value
-  //               );
-  //             }}
-  //           >
-
-  //             {
-  //               specialties.map(
-  //                 (s) => (
-
-  //                   <MenuItem
-  //                     key={s._id}
-  //                     value={s._id}
-  //                   >
-  //                     {s.name}
-  //                   </MenuItem>
-  //                 )
-  //               )
-  //             }
-
-  //           </TextField>
-
-  //         </Grid>
-
-
-
-  //         {/* DOCTOR */}
-
-  //         <Grid item xs={12}>
-
-  //           <TextField
-  //             select
-  //             fullWidth
-  //             label="Select Doctor"
-  //             value={doctorId}
-  //             onChange={(e) =>
-  //               setDoctorId(
-  //                 e.target.value
-  //               )
-  //             }
-  //           >
-
-  //             {
-  //               doctors.map(
-  //                 (d) => (
-
-  //                   <MenuItem
-  //                     key={d._id}
-  //                     value={d._id}
-  //                   >
-  //                     {d.userId?.name}
-  //                   </MenuItem>
-  //                 )
-  //               )
-  //             }
-
-  //           </TextField>
-
-  //         </Grid>
-
-
-
-  //         {/* DATE */}
-
-  //         <Grid item xs={12} md={6}>
-
-  //           <TextField
-  //             type="date"
-  //             fullWidth
-  //             value={appointmentDate}
-  //             onChange={(e) =>
-  //               setAppointmentDate(
-  //                 e.target.value
-  //               )
-  //             }
-  //           />
-
-  //         </Grid>
-
-
-
-  //         {/* SLOT */}
-
-  //         <Grid item xs={12} md={6}>
-
-  //           <TextField
-  //             fullWidth
-  //             label="Slot Time"
-  //             value={slotTime}
-  //             onChange={(e) =>
-  //               setSlotTime(
-  //                 e.target.value
-  //               )
-  //             }
-  //           />
-
-  //         </Grid>
-
-
-
-  //         {/* BUTTON */}
-
-  //         <Grid item xs={12}>
-
-  //           <Button
-  //             variant="contained"
-  //             fullWidth
-  //             size="large"
-  //             onClick={handleBook}
-  //           >
-  //             Book Appointment
-  //           </Button>
-
-  //         </Grid>
-
-  //       </Grid>
-
-  //     </Card>
-
-  //     <ToastContainer />
-
-  //   </Container>
-  // );
 };
 
 export default BookAppointMent;
-

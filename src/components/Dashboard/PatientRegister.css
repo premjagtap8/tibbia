@@ -1,0 +1,330 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* All classes use the "pr-" prefix so they never clash with other pages.
+   Colors match the receptionist sidebar (rd- theme). */
+
+.pr-page {
+  --pr-sidebar: #064e3b;
+  --pr-sidebar-dark: #053d2e;
+  --pr-active: #0f7a57;
+  --pr-primary: #087f5b;
+  --pr-primary-light: #e5f4ee;
+  --pr-main-bg: #f4f8f6;
+  --pr-text-dark: #243b36;
+  --pr-text-muted: #6b7c76; /* darkened from #84928d for WCAG AA contrast */
+  --pr-border: #e7eeea;
+  --pr-accent: #7ee0b9;
+
+  --pr-radius-card: 20px;
+  --pr-radius-field: 12px;
+  --pr-gap: 16px;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* safe-area insets keep the card clear of notches / home indicators */
+  padding:
+    max(clamp(16px, 4vw, 48px), env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(clamp(16px, 4vw, 48px), env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(126, 224, 185, 0.18), transparent 40%),
+    radial-gradient(circle at 90% 95%, rgba(126, 224, 185, 0.1), transparent 45%),
+    linear-gradient(160deg, var(--pr-sidebar) 0%, var(--pr-sidebar-dark) 100%);
+  background-attachment: fixed;
+}
+
+.pr-page *,
+.pr-page *::before,
+.pr-page *::after {
+  box-sizing: border-box;
+}
+
+.pr-page .pr-container {
+  margin: 0 auto;
+  padding: 0;
+  width: 100%;
+  max-width: 640px; /* two comfortable columns on tablet / desktop */
+}
+
+/* ---------- Card ---------- */
+.pr-page .pr-card {
+  padding: clamp(22px, 4vw, 40px);
+  background: #ffffff;
+  border: 1px solid var(--pr-border);
+  border-radius: var(--pr-radius-card);
+  box-shadow:
+    0 1px 2px rgba(3, 30, 22, 0.08),
+    0 24px 60px rgba(3, 30, 22, 0.35);
+  animation: pr-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Brand ---------- */
+.pr-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pr-logo {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, var(--pr-active), var(--pr-sidebar));
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  border-radius: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(6, 78, 59, 0.28);
+}
+
+.pr-brand-text h2 {
+  margin: 0;
+  color: var(--pr-sidebar);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.pr-brand-text span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pr-text-muted);
+}
+
+/* ---------- Heading ---------- */
+.pr-page .pr-title {
+  margin: 0 0 6px;
+  font-family: inherit;
+  font-size: clamp(24px, 4.5vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--pr-text-dark);
+  text-wrap: balance;
+}
+
+.pr-subtitle {
+  margin: 0 auto 8px;
+  max-width: 42ch;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--pr-text-muted);
+  text-wrap: balance;
+}
+
+/* ---------- Form layout ----------
+   Mobile first: one column. From 600px up: two columns.
+   Fields that should span both columns get .pr-field-full. */
+.pr-page .pr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* minmax(0) stops long inputs overflowing */
+  gap: 4px var(--pr-gap);
+}
+
+/* the grid owns the spacing, so cancel MUI's margin="normal" */
+.pr-page .pr-grid .MuiFormControl-root {
+  margin: 8px 0 0;
+  min-width: 0;
+}
+
+/* ---------- Fields ---------- */
+.pr-page .MuiInputLabel-root {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--pr-text-muted);
+}
+
+.pr-page .MuiInputLabel-root.Mui-focused {
+  color: var(--pr-primary);
+}
+
+.pr-page .MuiOutlinedInput-root {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--pr-text-dark);
+  background: var(--pr-main-bg);
+  border-radius: var(--pr-radius-field);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pr-page .MuiOutlinedInput-root:hover {
+  background: #ffffff;
+}
+
+.pr-page .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+  border-color: var(--pr-border);
+  transition: border-color 0.2s ease;
+}
+
+.pr-page .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: var(--pr-active);
+}
+
+.pr-page .MuiOutlinedInput-root.Mui-focused {
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(8, 127, 91, 0.12); /* soft focus halo */
+}
+
+.pr-page .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--pr-primary);
+  border-width: 2px;
+}
+
+.pr-page .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline {
+  border-color: #d64545;
+}
+
+.pr-page .MuiSelect-icon {
+  color: var(--pr-primary);
+}
+
+/* Browser autofill paints its own yellow/blue background - keep it on-brand */
+.pr-page .MuiOutlinedInput-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--pr-text-dark);
+  -webkit-box-shadow: 0 0 0 100px var(--pr-main-bg) inset;
+  border-radius: inherit;
+  caret-color: var(--pr-text-dark);
+}
+
+/* ---------- Submit button ---------- */
+.pr-page .pr-submit {
+  margin-top: 26px;
+  padding: 13px 0;
+  min-height: 48px; /* comfortable touch target */
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: none;
+  color: #ffffff;
+  background: linear-gradient(145deg, var(--pr-active), var(--pr-sidebar));
+  border-radius: var(--pr-radius-field);
+  box-shadow: 0 6px 16px rgba(6, 78, 59, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.pr-page .pr-submit:hover {
+  background: linear-gradient(145deg, var(--pr-active), var(--pr-sidebar));
+  filter: brightness(1.08);
+  box-shadow: 0 10px 22px rgba(6, 78, 59, 0.35);
+  transform: translateY(-1px);
+}
+
+.pr-page .pr-submit:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 8px rgba(6, 78, 59, 0.25);
+}
+
+.pr-page .pr-submit:focus-visible {
+  outline: 3px solid var(--pr-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Dropdown menu ----------
+   The menu renders in a portal (outside .pr-page), so it is scoped through
+   the .pr-menu class passed via MenuProps - it no longer leaks to other pages. */
+.pr-menu .MuiMenu-paper {
+  margin-top: 6px;
+  border: 1px solid #e7eeea;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(3, 30, 22, 0.18);
+}
+
+.pr-menu .MuiMenuItem-root {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  color: #243b36;
+  min-height: 44px;
+}
+
+.pr-menu .MuiMenuItem-root:hover {
+  background: #e5f4ee;
+}
+
+.pr-menu .MuiMenuItem-root.Mui-selected,
+.pr-menu .MuiMenuItem-root.Mui-selected:hover {
+  background: #0f7a57;
+  color: #ffffff;
+}
+
+/* ---------- Tablet and up: two columns ---------- */
+@media (min-width: 600px) {
+  .pr-page .pr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pr-page .pr-grid .pr-field-full {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Large desktop ---------- */
+@media (min-width: 1200px) {
+  .pr-page .pr-container {
+    max-width: 680px;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 599px) {
+  .pr-page {
+    align-items: flex-start;
+  }
+
+  .pr-page .pr-card {
+    border-radius: 16px;
+  }
+
+  /* 16px prevents iOS Safari from zooming the page when an input is focused */
+  .pr-page .MuiOutlinedInput-root,
+  .pr-page .MuiOutlinedInput-input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pr-brand-text h2 {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-page *,
+  .pr-page *::before,
+  .pr-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

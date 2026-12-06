@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useState
@@ -14,6 +13,8 @@ import {
   Grid,
   Chip
 } from "@mui/material";
+
+import "./MyAppointMent.css";
 
 const MyAppointment = () => {
 
@@ -72,15 +73,12 @@ const MyAppointment = () => {
 
     <Container
       maxWidth="lg"
-      sx={{ mt: 5 }}
+      className="ma-page"
     >
 
       <Typography
         variant="h4"
-        sx={{
-          mb: 4,
-          fontWeight: "bold"
-        }}
+        className="ma-title"
       >
         My Appointments
       </Typography>
@@ -88,6 +86,7 @@ const MyAppointment = () => {
       <Grid
         container
         spacing={3}
+        className="ma-grid"
       >
 
         {
@@ -102,15 +101,19 @@ const MyAppointment = () => {
               >
 
                 <Card
-                  sx={{
-                    borderRadius: 4
-                  }}
+                  className="ma-card"
                 >
 
-                  <CardContent>
+                  <CardContent
+                    className="ma-card-content"
+                  >
 
-                    <Typography>
-                      <strong>
+                    <Typography
+                      className="ma-row"
+                    >
+                      <strong
+                        className="ma-label"
+                      >
                         Doctor:
                       </strong>
                       {" "}
@@ -122,8 +125,12 @@ const MyAppointment = () => {
                       }
                     </Typography>
 
-                    <Typography>
-                      <strong>
+                    <Typography
+                      className="ma-row"
+                    >
+                      <strong
+                        className="ma-label"
+                      >
                         Date:
                       </strong>
                       {" "}
@@ -134,8 +141,12 @@ const MyAppointment = () => {
                       }
                     </Typography>
 
-                    <Typography>
-                      <strong>
+                    <Typography
+                      className="ma-row"
+                    >
+                      <strong
+                        className="ma-label"
+                      >
                         Slot:
                       </strong>
                       {" "}
@@ -145,7 +156,8 @@ const MyAppointment = () => {
                     </Typography>
 
                     <Typography
-                      sx={{ mt: 2 }}
+                      className="ma-status"
+                      component="div"
                     >
 
                       <Chip
@@ -159,6 +171,16 @@ const MyAppointment = () => {
                           : appointment.status === "Rejected"
                           ? "error"
                           : "warning"
+                        }
+
+                        className={
+                          `ma-chip ${
+                            appointment.status === "Confirmed"
+                            ? "ma-chip-success"
+                            : appointment.status === "Rejected"
+                            ? "ma-chip-error"
+                            : "ma-chip-warning"
+                          }`
                         }
                       />
 
@@ -180,4 +202,3 @@ const MyAppointment = () => {
 };
 
 export default MyAppointment;
-

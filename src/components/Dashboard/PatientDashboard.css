@@ -1,0 +1,308 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* All classes use the "pd-" prefix so they never clash with other dashboards */
+
+.pd-page {
+  --pd-primary: #087f5b;
+  --pd-primary-dark: #064e3b;
+  --pd-primary-hover: #0a6447;
+  --pd-primary-light: #e5f4ee;
+  --pd-main-bg: #f4f8f6;
+  --pd-text-dark: #243b36;
+  --pd-text-muted: #6b7c76; /* darker than before: passes WCAG AA on white */
+  --pd-border: #e7eeea;
+  --pd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  min-height: 100%;
+  width: 100%;
+  padding: clamp(16px, 3vw, 40px) clamp(14px, 2.5vw, 30px);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(
+      900px 320px at 100% -10%,
+      rgba(8, 127, 91, 0.08),
+      transparent 70%
+    ),
+    var(--pd-main-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+.pd-page *,
+.pd-page *::before,
+.pd-page *::after {
+  box-sizing: border-box;
+}
+
+.pd-page button {
+  font-family: inherit;
+}
+
+.pd-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ---------- Header ---------- */
+.pd-header {
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+.pd-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--pd-primary);
+}
+
+/* small accent dash before the eyebrow text */
+.pd-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--pd-primary);
+}
+
+.pd-title {
+  margin: 0;
+  font-size: clamp(24px, 3.4vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+  color: var(--pd-text-dark);
+  overflow-wrap: anywhere; /* long names never overflow */
+  text-wrap: balance;
+}
+
+.pd-subtitle {
+  max-width: 56ch;
+  margin: 10px 0 0;
+  font-size: clamp(14px, 1.4vw, 15px);
+  line-height: 1.65;
+  color: var(--pd-text-muted);
+}
+
+/* ---------- Cards ---------- */
+.pd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 28px);
+}
+
+.pd-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0; /* lets grid children shrink instead of overflowing */
+  padding: clamp(22px, 3vw, 32px);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--pd-border);
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(6, 78, 59, 0.06);
+  transition:
+    transform 0.25s var(--pd-ease),
+    box-shadow 0.25s var(--pd-ease),
+    border-color 0.25s ease;
+}
+
+/* accent line that grows in on hover */
+.pd-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--pd-primary), #3fbf94);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--pd-ease);
+}
+
+/* hover effects only on devices that really hover (no sticky hover on touch) */
+@media (hover: hover) {
+  .pd-card:hover {
+    transform: translateY(-3px);
+    border-color: #cfe5db;
+    box-shadow: 0 12px 30px rgba(6, 78, 59, 0.12);
+  }
+
+  .pd-card:hover::after {
+    transform: scaleX(1);
+  }
+
+  .pd-btn:hover .pd-btn-icon {
+    transform: translateX(3px);
+  }
+}
+
+.pd-card-icon {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  background: var(--pd-primary-light);
+  color: var(--pd-primary);
+  border-radius: 14px;
+}
+
+.pd-card-icon svg {
+  font-size: 28px;
+}
+
+.pd-card-title {
+  margin: 0 0 8px;
+  font-size: clamp(17px, 1.8vw, 19px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--pd-text-dark);
+}
+
+.pd-card-text {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--pd-text-muted);
+}
+
+/* ---------- Buttons ---------- */
+.pd-btn {
+  min-height: 44px; /* comfortable touch target */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto; /* pins the button to the card bottom so both cards align */
+  padding: 11px 22px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pd-btn:active {
+  transform: scale(0.98);
+}
+
+.pd-btn:focus-visible {
+  outline: 3px solid #7ee0b9;
+  outline-offset: 2px;
+}
+
+.pd-page .pd-btn-icon {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.pd-btn-primary {
+  color: #ffffff;
+  background: var(--pd-primary);
+  border: 1px solid var(--pd-primary);
+}
+
+.pd-btn-primary:hover {
+  background: var(--pd-primary-hover);
+  border-color: var(--pd-primary-hover);
+}
+
+.pd-btn-outline {
+  color: var(--pd-primary);
+  background: #ffffff;
+  border: 1px solid var(--pd-primary);
+}
+
+.pd-btn-outline:hover {
+  background: var(--pd-primary-light);
+}
+
+/* ==========================================================
+   LARGE DESKTOP (>= 1440px): a little more breathing room
+   ========================================================== */
+@media (min-width: 1440px) {
+  .pd-container {
+    max-width: 1200px;
+  }
+}
+
+/* ==========================================================
+   TABLET (< 1024px): keep 2 columns, tighter spacing
+   ========================================================== */
+@media (max-width: 1023.98px) {
+  .pd-page {
+    padding-top: 24px;
+  }
+}
+
+/* ==========================================================
+   MOBILE (< 768px): cards stack in one column
+   ========================================================== */
+@media (max-width: 767.98px) {
+  .pd-page {
+    /* keep content clear of notches / home indicator */
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .pd-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-btn {
+    width: 100%;
+  }
+
+  .pd-card {
+    align-items: stretch;
+    border-radius: 16px;
+  }
+
+  .pd-card-icon {
+    align-self: flex-start;
+  }
+
+  .pd-card-text {
+    margin-bottom: 20px;
+  }
+}
+
+/* ==========================================================
+   SMALL PHONES (< 360px)
+   ========================================================== */
+@media (max-width: 359.98px) {
+  .pd-card {
+    padding: 18px;
+  }
+
+  .pd-btn {
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-page *,
+  .pd-page *::before,
+  .pd-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

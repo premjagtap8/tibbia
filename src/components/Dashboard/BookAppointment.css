@@ -1,0 +1,333 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* All classes use the "ba-" prefix so they never clash with other pages.
+   Colours and tokens match ReceptionistDashboard.css (rd-) */
+
+.ba-page {
+  --ba-primary: #087f5b;
+  --ba-primary-dark: #064e3b;
+  --ba-primary-hover: #0a6447;
+  --ba-primary-light: #e5f4ee;
+  --ba-main-bg: #f4f8f6;
+  --ba-text-dark: #243b36;
+  --ba-text-muted: #84928d;
+  --ba-border: #e7eeea;
+  --ba-focus: #7ee0b9;
+  --ba-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ba-gap: clamp(16px, 2.4vw, 24px); /* fluid gutter between fields */
+
+  min-height: 100%;
+  width: 100%;
+  /* env() keeps content clear of notches / rounded corners in landscape phones */
+  padding:
+    clamp(16px, 3vw, 40px)
+    max(clamp(14px, 2.5vw, 30px), env(safe-area-inset-right))
+    max(clamp(16px, 3vw, 40px), env(safe-area-inset-bottom))
+    max(clamp(14px, 2.5vw, 30px), env(safe-area-inset-left));
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--ba-main-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+.ba-page *,
+.ba-page *::before,
+.ba-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Card ---------- */
+.ba-card {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 40px);
+  background: #ffffff;
+  border: 1px solid var(--ba-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(6, 78, 59, 0.06);
+}
+
+/* ---------- Title ---------- */
+.ba-page .ba-title {
+  margin: 0 0 clamp(22px, 3.5vw, 36px);
+  font-family: inherit;
+  font-size: clamp(24px, 3.4vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  text-align: center;
+  color: var(--ba-text-dark);
+  overflow-wrap: anywhere;
+  text-wrap: balance; /* avoids a lonely word on the 2nd line */
+}
+
+/* small green accent under the title */
+.ba-page .ba-title::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin: 12px auto 0;
+  border-radius: 3px;
+  background: var(--ba-primary);
+}
+
+/* ---------- Form layout ----------
+   MUI <Grid spacing={3}> uses negative margins + padding on every item, so the
+   container is wider than the card (width: calc(100% + 24px)) and can cause
+   horizontal overflow on small screens. Here the same Grid is switched to a
+   real CSS grid with `gap`, so nothing sticks out of the card at any width.
+   The JSX props (xs / md / spacing) stay as they are. */
+.ba-page .ba-grid.MuiGrid-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* mobile: 1 column */
+  gap: var(--ba-gap);
+  width: 100%;
+  margin: 0;
+}
+
+.ba-page .ba-grid.MuiGrid-container > .MuiGrid-item {
+  width: auto;
+  max-width: none;
+  flex-basis: auto;
+  min-width: 0; /* lets long doctor / specialty names shrink instead of overflowing */
+  padding: 0;
+  margin: 0;
+}
+
+/* tablet + desktop: 2 columns, the button row spans both */
+@media (min-width: 768px) {
+  .ba-page .ba-grid.MuiGrid-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ba-page .ba-grid.MuiGrid-container > .MuiGrid-item:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Form fields (MUI TextField) ---------- */
+.ba-page .ba-field {
+  min-width: 0;
+}
+
+.ba-page .ba-field .MuiInputBase-root {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ba-text-dark);
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+.ba-page .ba-field .MuiInputBase-input {
+  min-height: 1.4375em;
+}
+
+.ba-page .ba-field .MuiOutlinedInput-notchedOutline {
+  border-color: var(--ba-border);
+  border-width: 1px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ba-page .ba-field .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: #b9d6c9;
+}
+
+.ba-page .ba-field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--ba-primary);
+  border-width: 1px;
+}
+
+.ba-page .ba-field .MuiOutlinedInput-root.Mui-focused {
+  box-shadow: 0 0 0 4px var(--ba-primary-light);
+  transition: box-shadow 0.2s ease;
+}
+
+.ba-page .ba-field .MuiInputLabel-root {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ba-text-muted);
+}
+
+.ba-page .ba-field .MuiInputLabel-root.Mui-focused {
+  color: var(--ba-primary);
+}
+
+.ba-page .ba-field .MuiSelect-icon {
+  color: var(--ba-primary);
+}
+
+.ba-page .ba-field input::placeholder {
+  color: var(--ba-text-muted);
+  opacity: 1;
+}
+
+/* long selected values get an ellipsis instead of pushing the field wider */
+.ba-page .ba-field .MuiSelect-select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* date input: iOS Safari renders it shorter / centred unless told otherwise */
+.ba-page .ba-field input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 1.4375em;
+  text-align: left;
+}
+
+.ba-page .ba-field input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.4375em;
+}
+
+.ba-page .ba-field input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.ba-page .ba-field input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* ---------- Button ---------- */
+.ba-page .ba-btn.MuiButton-root {
+  min-height: 52px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  text-transform: none;
+  color: #ffffff;
+  background: var(--ba-primary);
+  border-radius: 10px;
+  box-shadow: none;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* hover only on devices that really hover, so touch screens don't get a stuck hover state */
+@media (hover: hover) {
+  .ba-page .ba-btn.MuiButton-root:hover {
+    background: var(--ba-primary-hover);
+    box-shadow: 0 6px 16px rgba(8, 127, 91, 0.25);
+  }
+}
+
+.ba-page .ba-btn.MuiButton-root:active {
+  background: var(--ba-primary-hover);
+  transform: scale(0.99);
+}
+
+.ba-page .ba-btn.MuiButton-root.Mui-focusVisible {
+  outline: 3px solid var(--ba-focus);
+  outline-offset: 2px;
+}
+
+.ba-page .ba-btn.MuiButton-root.Mui-disabled {
+  color: #ffffff;
+  background: #a9cfc0;
+}
+
+/* ---------- Dropdown menu (rendered in a portal, outside .ba-page) ---------- */
+.ba-menu-paper.MuiPaper-root {
+  /* tokens re-declared here because the portal sits outside .ba-page */
+  --ba-primary: #087f5b;
+  --ba-primary-light: #e5f4ee;
+  --ba-text-dark: #243b36;
+
+  margin-top: 6px;
+  max-height: min(320px, 50vh);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  border: 1px solid #e7eeea;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(6, 78, 59, 0.14);
+  overscroll-behavior: contain; /* scrolling the list never scrolls the page behind */
+}
+
+.ba-menu-paper .MuiMenuItem-root {
+  min-height: 44px; /* comfortable touch target */
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ba-text-dark);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ba-menu-paper .MuiMenuItem-root:hover {
+  background: var(--ba-primary-light);
+}
+
+.ba-menu-paper .MuiMenuItem-root.Mui-selected {
+  background: var(--ba-primary-light);
+  color: var(--ba-primary);
+  font-weight: 700;
+}
+
+.ba-menu-paper .MuiMenuItem-root.Mui-selected:hover {
+  background: #d3ece1;
+}
+
+.ba-menu-paper .MuiMenuItem-root.Mui-focusVisible {
+  background: var(--ba-primary-light);
+}
+
+/* ---------- Toast notifications (react-toastify, rendered inside .ba-page) ---------- */
+.ba-page .Toastify__toast {
+  font-family: inherit;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* ==========================================================
+   TABLET (< 1024px)
+   ========================================================== */
+@media (max-width: 1023.98px) {
+  .ba-page {
+    padding-top: 24px;
+  }
+}
+
+/* ==========================================================
+   MOBILE (< 768px)
+   ========================================================== */
+@media (max-width: 767.98px) {
+  .ba-card {
+    border-radius: 14px;
+  }
+
+  .ba-page .ba-field .MuiInputBase-root {
+    font-size: 16px; /* 16px stops iOS Safari from zooming into inputs */
+  }
+
+  .ba-page .ba-btn.MuiButton-root {
+    min-height: 50px;
+  }
+
+  /* react-toastify goes full-width on phones; keep it clear of the notch */
+  .ba-page .Toastify__toast-container {
+    left: 0;
+    right: 0;
+    width: auto;
+    padding: max(8px, env(safe-area-inset-top)) 12px 0;
+  }
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 359.98px) {
+  .ba-card {
+    padding: 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ba-page *,
+  .ba-page *::before,
+  .ba-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

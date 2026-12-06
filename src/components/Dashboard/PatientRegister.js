@@ -1,6 +1,4 @@
-import React, {
-  useState
-} from "react";
+import React, { useState } from "react";
 
 import axios from "axios";
 
@@ -13,27 +11,21 @@ import {
   MenuItem
 } from "@mui/material";
 
-import {
-  toast,
-  ToastContainer
-} from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 import "react-toastify/dist/ReactToastify.css";
 
-import {
-  useNavigate
-} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+
+import "./PatientRegister.css";
 
 const PatientRegister = () => {
 
-  const navigate =
-    useNavigate();
+  const navigate = useNavigate();
 
-  const BASE_URL =
-    process.env.REACT_APP_BASE_URL;
+  const BASE_URL = process.env.REACT_APP_BASE_URL;
 
-  const [formData,
-  setFormData] = useState({
+  const [formData, setFormData] = useState({
 
     name: "",
     email: "",
@@ -47,36 +39,30 @@ const PatientRegister = () => {
     address: ""
   });
 
-  const handleChange =
-  (e) => {
+  const handleChange = (e) => {
 
     setFormData({
 
       ...formData,
 
-      [e.target.name]:
-        e.target.value
+      [e.target.name]: e.target.value
     });
   };
 
-  const handleSubmit =
-  async (e) => {
+  const handleSubmit = async (e) => {
 
     e.preventDefault();
 
     try {
 
-      const res =
-        await axios.post(
+      const res = await axios.post(
 
-          `${BASE_URL}/api/auth/register-patient`,
+        `${BASE_URL}/api/auth/register-patient`,
 
-          formData
-        );
-
-      toast.success(
-        res.data.message
+        formData
       );
+
+      toast.success(res.data.message);
 
       setTimeout(() => {
 
@@ -97,139 +83,158 @@ const PatientRegister = () => {
 
   return (
 
-    <Container
-      maxWidth="sm"
-      sx={{ mt: 5 }}
-    >
+    <div className="pr-page">
 
-      <ToastContainer />
+      <Container maxWidth="sm" className="pr-container">
 
-      <Paper
-        elevation={4}
-        sx={{
-          p: 4,
-          borderRadius: 4
-        }}
-      >
+        <ToastContainer />
 
-        <Typography
-          variant="h4"
-          sx={{
-            mb: 4,
-            fontWeight: "bold",
-            textAlign: "center"
-          }}
-        >
+        <Paper elevation={0} className="pr-card">
 
-          Patient Register
+          <div className="pr-brand">
 
-        </Typography>
+            <div className="pr-logo">+</div>
 
-        <form
-          onSubmit={handleSubmit}
-        >
+            <div className="pr-brand-text">
+              <h2>CarePlus</h2>
+              <span>Patient portal</span>
+            </div>
 
-          <TextField
-            fullWidth
-            label="Full Name"
-            name="name"
-            margin="normal"
-            onChange={handleChange}
-            required
-          />
+          </div>
 
-          <TextField
-            fullWidth
-            label="Email"
-            name="email"
-            type="email"
-            margin="normal"
-            onChange={handleChange}
-            required
-          />
+          <Typography variant="h4" className="pr-title">
 
-          <TextField
-            fullWidth
-            label="Password"
-            name="password"
-            type="password"
-            margin="normal"
-            onChange={handleChange}
-            required
-          />
+            Patient Register
 
-          <TextField
-            fullWidth
-            label="Age"
-            name="age"
-            margin="normal"
-            onChange={handleChange}
-            required
-          />
+          </Typography>
 
-          <TextField
-            fullWidth
-            select
-            label="Gender"
-            name="gender"
-            margin="normal"
-            onChange={handleChange}
-            required
-          >
+          <p className="pr-subtitle">
+            Create your account to book visits and view your records.
+          </p>
 
-            <MenuItem value="Male">
-              Male
-            </MenuItem>
+          <form onSubmit={handleSubmit} className="pr-form">
 
-            <MenuItem value="Female">
-              Female
-            </MenuItem>
+            {/* pr-grid: 1 column on phones, 2 columns from 600px up */}
+            <div className="pr-grid">
 
-            <MenuItem value="Other">
-              Other
-            </MenuItem>
+              <TextField
+                fullWidth
+                label="Full Name"
+                name="name"
+                margin="normal"
+                autoComplete="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+              />
 
-          </TextField>
+              <TextField
+                fullWidth
+                label="Email"
+                name="email"
+                type="email"
+                margin="normal"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
 
-          <TextField
-            fullWidth
-            label="Contact Number"
-            name="contactNumber"
-            margin="normal"
-            onChange={handleChange}
-            required
-          />
+              <TextField
+                fullWidth
+                label="Password"
+                name="password"
+                type="password"
+                margin="normal"
+                autoComplete="new-password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
 
-          <TextField
-            fullWidth
-            label="Address"
-            name="address"
-            margin="normal"
-            multiline
-            rows={3}
-            onChange={handleChange}
-            required
-          />
+              <TextField
+                fullWidth
+                label="Age"
+                name="age"
+                margin="normal"
+                inputProps={{ inputMode: "numeric" }}
+                value={formData.age}
+                onChange={handleChange}
+                required
+              />
 
-          <Button
-            fullWidth
-            variant="contained"
-            type="submit"
-            sx={{
-              mt: 3,
-              py: 1.5
-            }}
-          >
+              <TextField
+                fullWidth
+                select
+                label="Gender"
+                name="gender"
+                margin="normal"
+                value={formData.gender}
+                onChange={handleChange}
+                SelectProps={{ MenuProps: { className: "pr-menu" } }}
+                required
+              >
 
-            Register
+                <MenuItem value="Male">
+                  Male
+                </MenuItem>
 
-          </Button>
+                <MenuItem value="Female">
+                  Female
+                </MenuItem>
 
-        </form>
+                <MenuItem value="Other">
+                  Other
+                </MenuItem>
 
-      </Paper>
+              </TextField>
 
-    </Container>
+              <TextField
+                fullWidth
+                label="Contact Number"
+                name="contactNumber"
+                margin="normal"
+                autoComplete="tel"
+                inputProps={{ inputMode: "tel" }}
+                value={formData.contactNumber}
+                onChange={handleChange}
+                required
+              />
+
+              <TextField
+                className="pr-field-full"
+                fullWidth
+                label="Address"
+                name="address"
+                margin="normal"
+                autoComplete="street-address"
+                multiline
+                rows={3}
+                value={formData.address}
+                onChange={handleChange}
+                required
+              />
+
+            </div>
+
+            <Button
+              fullWidth
+              variant="contained"
+              type="submit"
+              className="pr-submit"
+            >
+
+              Register
+
+            </Button>
+
+          </form>
+
+        </Paper>
+
+      </Container>
+
+    </div>
   );
 };
 

@@ -1,0 +1,208 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* All classes use the "ma-" prefix so they never clash with other pages.
+   Colours and tokens match ReceptionistDashboard.css (rd-) and BookAppointment.css (ba-) */
+
+/* .MuiContainer-root is added so these rules beat MUI's Container padding/max-width
+   (both are single-class selectors, so load order used to decide the winner). */
+.MuiContainer-root.ma-page {
+  --ma-primary: #087f5b;
+  --ma-primary-dark: #064e3b;
+  --ma-primary-light: #e5f4ee;
+  --ma-main-bg: #f4f8f6;
+  --ma-text-dark: #243b36;
+  --ma-text-muted: #84928d;
+  --ma-border: #e7eeea;
+  --ma-focus: #7ee0b9;
+  --ma-gap: clamp(14px, 2.2vw, 24px);
+
+  width: 100%;
+  max-width: 1200px; /* same width as MUI maxWidth="lg" */
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 40px) clamp(14px, 2.5vw, 30px);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ma-page *,
+.ma-page *::before,
+.ma-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Title ---------- */
+.ma-page .ma-title {
+  margin: 0 0 clamp(18px, 3vw, 30px);
+  font-family: inherit;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  color: var(--ma-text-dark);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* small green accent under the title */
+.ma-page .ma-title::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: var(--ma-primary);
+}
+
+/* ---------- Grid ----------
+   MUI Grid spacing uses negative margins (can overflow on phones).
+   Switched to a real CSS grid with gap; JSX props stay the same. */
+.ma-page .ma-grid.MuiGrid-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* mobile: 1 column */
+  gap: var(--ma-gap);
+  width: 100%;
+  margin: 0;
+}
+
+/* "> *" instead of "> .MuiGrid-item" so it also works if MUI is upgraded
+   (newer Grid versions no longer add the .MuiGrid-item class). */
+.ma-page .ma-grid.MuiGrid-container > * {
+  grid-column: auto; /* ignore xs/md "span" values from newer MUI Grid */
+  width: auto;
+  max-width: none;
+  flex-basis: auto;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .ma-page .ma-grid.MuiGrid-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* tablet + desktop: 2 columns */
+  }
+}
+
+/* ---------- Card ---------- */
+.ma-page .ma-card.MuiPaper-root {
+  height: 100%; /* equal-height cards in each row */
+  background: #ffffff;
+  border: 1px solid var(--ma-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(6, 78, 59, 0.06);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+@media (hover: hover) {
+  .ma-page .ma-card.MuiPaper-root:hover {
+    border-color: #cfe3d9;
+    box-shadow: 0 10px 26px rgba(6, 78, 59, 0.12);
+    transform: translateY(-2px);
+  }
+}
+
+.ma-page .ma-card-content.MuiCardContent-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: clamp(18px, 2.5vw, 24px);
+}
+
+.ma-page .ma-card-content.MuiCardContent-root:last-child {
+  padding-bottom: clamp(18px, 2.5vw, 24px); /* MUI adds extra padding to the last child */
+}
+
+/* ---------- Rows (Doctor / Date / Slot) ---------- */
+.ma-page .ma-row.MuiTypography-root {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ma-text-dark);
+  overflow-wrap: anywhere;
+}
+
+.ma-page .ma-label {
+  flex-shrink: 0;
+  min-width: 62px;
+  font-weight: 600;
+  color: var(--ma-text-muted);
+}
+
+/* ---------- Status ----------
+   margin-top:auto pushes the status to the bottom of the card, so chips line up
+   across cards in the same row even when the content above differs in height. */
+.ma-page .ma-status.MuiTypography-root {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ma-border);
+}
+
+.ma-page .ma-chip.MuiChip-root {
+  height: 28px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  border-radius: 999px;
+}
+
+/* small status dot in the chip's text colour */
+.ma-page .ma-chip.MuiChip-root::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ma-page .ma-chip .MuiChip-label {
+  padding: 0 12px 0 7px;
+}
+
+.ma-page .ma-chip.ma-chip-success.MuiChip-root {
+  color: #064e3b;
+  background: var(--ma-primary-light);
+  border: 1px solid #bfe3d2;
+}
+
+.ma-page .ma-chip.ma-chip-error.MuiChip-root {
+  color: #b42318;
+  background: #fdecec;
+  border: 1px solid #f6c9c9;
+}
+
+.ma-page .ma-chip.ma-chip-warning.MuiChip-root {
+  color: #9a5b00;
+  background: #fff4e0;
+  border: 1px solid #f5dcae;
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 359.98px) {
+  .MuiContainer-root.ma-page {
+    padding-inline: 12px;
+  }
+
+  .ma-page .ma-label {
+    min-width: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ma-page *,
+  .ma-page *::before,
+  .ma-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
